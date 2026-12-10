@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Bubbly · 心动小屋</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#fff6f3;--card:#ffffff;--ink:#4a3038;--sub:#a58790;
+  --pri:#ff7a9c;--pri2:#ffb48a;--me:#ff8fa8;--melt:#ffffff;
+  --line:#f6dfe2;--sh:0 8px 24px rgba(255,122,156,.14);
+  --glass:rgba(255,255,255,.78);--soft:rgba(255,122,156,.10);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#21171b;--card:#2f2127;--ink:#f7e4e8;--sub:#b99aa3;
+    --line:#453139;--sh:0 8px 24px rgba(0,0,0,.35);
+    --glass:rgba(47,33,39,.82);--soft:rgba(255,122,156,.16)
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#21171b;--card:#2f2127;--ink:#f7e4e8;--sub:#b99aa3;
+  --line:#453139;--sh:0 8px 24px rgba(0,0,0,.35);
+  --glass:rgba(47,33,39,.82);--soft:rgba(255,122,156,.16)
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg);box-shadow:0 0 40px rgba(0,0,0,.06)}
+.main{flex:1;overflow-y:auto;padding:16px 16px 12px}
+.main::-webkit-scrollbar{width:4px}
+.main::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+h1{font-size:22px;background:linear-gradient(90deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:.3px}
+.sub{color:var(--sub);font-size:13px;margin:4px 0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer;transition:all .15s}
+.chip.on{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(255,122,156,.25)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border-radius:22px;padding:14px;box-shadow:var(--sh);cursor:pointer;transition:transform .15s;border:1px solid var(--line)}
+.card:active{transform:scale(.97)}
+.av{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;overflow:hidden;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.av svg,.av img{width:100%;height:100%;object-fit:cover;display:block}
+.card .nm{font-weight:700;margin-top:8px;font-size:15px}
+.card .bio{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.5;min-height:54px}
+.tag{display:inline-block;font-size:11px;color:var(--pri);background:var(--soft);border-radius:10px;padding:2px 8px;margin:6px 4px 0 0;font-weight:600}
+.tabs{display:flex;background:var(--glass);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:2}
+.tabs button{flex:1;border:0;background:none;padding:9px 0 7px;color:var(--sub);font-size:11px;cursor:pointer;transition:color .15s}
+.tabs button.on{color:var(--pri);font-weight:700}
+.tabs span{display:block;font-size:19px;margin-bottom:2px}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:var(--sh);cursor:pointer;border:1px solid var(--line)}
+.row .t{flex:1;min-width:0}.row .t b{display:block}.row .t i{font-style:normal;font-size:13px;color:var(--sub);display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:3px}
+.lvl{font-size:11px;color:var(--pri);font-weight:600}
+.empty{text-align:center;color:var(--sub);padding:50px 0;line-height:2}
+.hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--glass);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:2}
+.hd .av{width:40px;height:40px;font-size:20px}
+.hd .t{flex:1;min-width:0}.hd .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .4s}
+.back,.ico{border:0;background:none;font-size:19px;color:var(--pri);cursor:pointer;padding:2px 4px}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;background-size:cover;background-position:center;transition:background .3s}
+.m{max-width:78%;padding:10px 14px;border-radius:18px;line-height:1.55;font-size:15px;white-space:pre-wrap;word-break:break-word;animation:pop .25s}
+.m.a{align-self:flex-start;background:var(--card);box-shadow:var(--sh);border-bottom-left-radius:6px;border:1px solid var(--line)}
+.m.u{align-self:flex-end;background:linear-gradient(135deg,var(--me),var(--pri2));color:var(--melt);border-bottom-right-radius:6px;box-shadow:0 4px 14px rgba(255,122,156,.25)}
+.m.g{align-self:center;background:rgba(255,255,255,.78);backdrop-filter:blur(6px);color:#6e4f58;font-size:12px;padding:3px 12px;border-radius:12px}
+:root[data-theme="dark"] .m.g{background:rgba(0,0,0,.45);color:#d7bcc4}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.qr{display:flex;gap:8px;overflow-x:auto;padding:6px 12px;background:var(--card);border-top:1px solid var(--line)}
+.qr::-webkit-scrollbar{display:none}
+.gifts{display:flex;gap:8px;padding:8px 12px;justify-content:center;background:var(--card);border-top:1px solid var(--line)}
+.gifts button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:6px 12px;font-size:13px;color:var(--ink);cursor:pointer}
+.inp{display:flex;gap:8px;padding:8px 12px;background:var(--card);border-top:1px solid var(--line);align-items:center}
+.inp input{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;padding:10px 16px;font-size:15px;outline:none}
+.send{border:0;border-radius:50%;width:40px;height:40px;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-size:18px;cursor:pointer;flex:none;box-shadow:0 4px 12px rgba(255,122,156,.3)}
+.dots span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--sub);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px)}}
+.pf{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sh);margin-bottom:14px;border:1px solid var(--line)}
+.pf label{font-size:12px;color:var(--sub);font-weight:600;display:block}
+.pf input{width:100%;margin:6px 0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 12px;font-size:14px;outline:none;transition:border-color .2s}
+.pf input:focus{border-color:var(--pri)}
+.btn{border:0;border-radius:20px;padding:9px 18px;background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;font-size:13px;cursor:pointer;font-weight:600;box-shadow:0 4px 12px rgba(255,122,156,.22);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.g{background:var(--line);color:var(--ink);box-shadow:none}
+.btn.sm{padding:6px 13px;font-size:12px}
+.stats{display:flex;text-align:center}.stats div{flex:1}.stats b{font-size:22px;color:var(--pri);display:block}.stats span{font-size:12px;color:var(--sub)}
+.prof{padding:18px}.prof .av{width:92px;height:92px;font-size:42px;margin:0 auto}.prof h2{text-align:center;margin:10px 0 4px}.prof p{line-height:1.7;font-size:14px;color:var(--sub)}
+.ee{font-size:28px}
+.ban{display:flex;gap:12px;align-items:center;border-radius:20px;padding:12px 14px;margin-bottom:10px;background:linear-gradient(120deg,var(--pri),var(--pri2));color:#fff;cursor:pointer;box-shadow:var(--sh)}
+.ban b{display:block}.ban small{opacity:.92}
+.sec{font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(3px);display:flex;align-items:flex-end;z-index:19}
+.sheet>div{background:var(--bg);width:100%;max-height:80%;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px}
+.pf textarea,.pf select{width:100%;margin:6px 0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none}
+.pf textarea{min-height:64px}
+.sw{display:flex;gap:10px;margin:8px 0 12px}.sw i{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent}.sw i.on{border-color:var(--ink)}
+.lock{opacity:.45}
+
+/* AI 大脑引擎专属设计卡片 */
+.ai-card{background:linear-gradient(145deg,var(--card),var(--soft));border:1.5px solid rgba(255,122,156,.32);border-radius:22px;padding:16px;box-shadow:var(--sh);margin-bottom:14px;position:relative;overflow:hidden}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:#b0a3a8}
+.ai-dot.on{background:#34c759;box-shadow:0 0 8px #34c759}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.preset-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:5px 10px;font-size:12px;cursor:pointer;font-weight:600;transition:all .15s}
+.preset-btn:hover,.preset-btn.act{border-color:var(--pri);color:var(--pri);background:var(--soft)}
+.key-wrap{position:relative;display:flex;align-items:center}
+.key-wrap input{padding-right:42px;margin-bottom:0}
+.eye-btn{position:absolute;right:10px;border:0;background:none;font-size:16px;cursor:pointer;color:var(--sub)}
+.ai-actions{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.ai-tip{font-size:11.5px;color:var(--sub);line-height:1.55;margin-top:10px;background:var(--card);padding:8px 10px;border-radius:12px;border:1px dashed var(--line)}
+
+/* 朋友圈 & 日记 */
+.seg{display:flex;background:var(--card);border-radius:16px;padding:4px;margin-bottom:14px;box-shadow:var(--sh);border:1px solid var(--line)}
+.seg button{flex:1;border:0;background:none;padding:8px 0;border-radius:12px;font-size:13px;color:var(--sub);cursor:pointer;font-weight:600}
+.seg button.on{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff}
+.post{background:var(--card);border-radius:20px;padding:15px;box-shadow:var(--sh);margin-bottom:12px;border:1px solid var(--line)}
+.post-hd{display:flex;gap:10px;align-items:center}
+.post-hd .av{width:42px;height:42px}
+.post-hd .meta{flex:1}.post-hd .meta b{font-size:14px;display:block}.post-hd .meta span{font-size:11px;color:var(--sub)}
+.post-txt{margin:10px 0;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.post-pic{border-radius:14px;padding:14px;margin-bottom:10px;font-size:13px;color:#fff;display:flex;align-items:center;gap:10px;font-weight:600}
+.post-act{display:flex;gap:16px;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--sub)}
+.post-act button{border:0;background:none;color:var(--sub);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.post-act button.liked{color:var(--pri);font-weight:700}
+.cmts{background:var(--bg);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:12px;line-height:1.6}
+.cmts div{margin-bottom:3px}.cmts b{color:var(--pri)}
+.diary{background:var(--card);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--sh);border-left:4px solid var(--pri);position:relative}
+.diary.locked{border-left-color:var(--line);opacity:.72}
+.diary-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:var(--sub)}
+.diary-bd{font-size:14px;line-height:1.7;white-space:pre-wrap}
+
+/* 壁纸选择网格 */
+.wp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.wp-item{height:76px;border-radius:14px;border:2px solid var(--line);display:flex;align-items:flex-end;justify-content:center;padding:6px;font-size:11px;font-weight:700;cursor:pointer;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.wp-item.on{border-color:var(--pri);box-shadow:0 0 0 2px rgba(255,122,156,.25)}
+.wp-item span{background:rgba(255,255,255,.85);color:#4a3038;padding:2px 7px;border-radius:8px}
+
+/* 语音通话浮层 */
+.call-ui{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:54px 24px 42px;color:#fff;background:linear-gradient(160deg,#2b1b29,#1a1523 55%,#2d1e2b);animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0}}
+.call-top{text-align:center}
+.call-av{width:116px;height:116px;border-radius:50%;margin:0 auto 16px;position:relative;box-shadow:0 0 0 8px rgba(255,122,156,.18),0 12px 30px rgba(0,0,0,.4)}
+.call-av.speaking::after{content:'';position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--pri);animation:pulse 1.3s infinite}
+@keyframes pulse{0%{transform:scale(.95);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.call-sub{background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border-radius:18px;padding:14px 18px;width:100%;max-height:150px;overflow-y:auto;font-size:14px;line-height:1.6;text-align:center;color:#ffeef2}
+.wave{display:flex;gap:4px;height:24px;align-items:center;justify-content:center;margin:10px 0}
+.wave i{width:4px;height:6px;border-radius:2px;background:var(--pri2);transition:height .15s}
+.wave.on i{animation:wv .6s infinite ease-in-out}
+.wave.on i:nth-child(2){animation-delay:.1s}.wave.on i:nth-child(3){animation-delay:.2s}.wave.on i:nth-child(4){animation-delay:.3s}.wave.on i:nth-child(5){animation-delay:.15s}
+@keyframes wv{0%,100%{height:6px}50%{height:22px}}
+.call-inp{display:flex;gap:8px;width:100%}
+.call-inp input{flex:1;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);color:#fff;border-radius:22px;padding:10px 16px;font-size:14px;outline:none}
+.call-inp input::placeholder{color:rgba(255,255,255,.55)}
+.call-btns{display:flex;gap:26px;align-items:center}
+.cbtn{width:56px;height:56px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;background:rgba(255,255,255,.15);color:#fff}
+.cbtn.on{background:#fff;color:#2b1b29}
+.cbtn.end{width:64px;height:64px;background:#ff4d6d;font-size:26px;box-shadow:0 6px 20px rgba(255,77,109,.45)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const AV_SVG={
+  shen:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2b2640"/><stop offset="100%" stop-color="#61528a"/></linearGradient></defs><rect width="100" height="100" fill="url(#gs)"/><circle cx="80" cy="22" r="10" fill="#fff4c2" opacity=".85"/><path d="M22 98 C24 72 76 72 78 98" fill="#1e1c2a"/><path d="M42 74 L50 92 L58 74 Z" fill="#fff"/><path d="M48 76 L52 76 L51 90 L49 90 Z" fill="#7c68ae"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f7d7c8"/><ellipse cx="50" cy="46" rx="19" ry="22" fill="#fde3d6"/><path d="M29 44 C28 22 72 22 71 44 C68 32 58 34 50 38 C41 33 33 34 29 44 Z" fill="#1c1a27"/><path d="M31 35 C34 18 68 18 70 38 C64 26 42 26 31 35 Z" fill="#292638"/><ellipse cx="42" cy="48" rx="2.5" ry="3" fill="#2d2642"/><ellipse cx="58" cy="48" rx="2.5" ry="3" fill="#2d2642"/><circle cx="42.8" cy="47" r=".9" fill="#fff"/><circle cx="58.8" cy="47" r=".9" fill="#fff"/><path d="M38 43 L45 44.5 M62 43 L55 44.5" stroke="#1c1a27" stroke-width="1.8" stroke-linecap="round"/><path d="M46 58 Q50 60 54 58" stroke="#c97b7b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`,
+  lin:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffcf7d"/><stop offset="100%" stop-color="#ff9978"/></linearGradient></defs><rect width="100" height="100" fill="url(#gl)"/><path d="M20 98 C24 72 76 72 80 98" fill="#fff"/><path d="M34 75 Q50 86 66 75" fill="none" stroke="#ff9978" stroke-width="4"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f5cfb8"/><ellipse cx="50" cy="46" rx="19" ry="21" fill="#fce0ce"/><path d="M29 44 C28 20 73 20 71 44 C66 30 56 32 49 37 C42 31 34 32 29 44 Z" fill="#6b442a"/><path d="M44 21 Q50 13 55 21" stroke="#6b442a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="47" rx="2.7" ry="3.2" fill="#4a2e1b"/><ellipse cx="58" cy="47" rx="2.7" ry="3.2" fill="#4a2e1b"/><circle cx="43" cy="46" r="1" fill="#fff"/><circle cx="59" cy="46" r="1" fill="#fff"/><ellipse cx="37" cy="52" rx="3" ry="1.6" fill="#ff9b9b" opacity=".5"/><ellipse cx="63" cy="52" rx="3" ry="1.6" fill="#ff9b9b" opacity=".5"/><path d="M43 56 Q50 63 57 56" stroke="#c96a5b" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="54,57 56,57 55,59.5" fill="#fff"/></svg>`,
+  gu:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b7e8d4"/><stop offset="100%" stop-color="#8ec5db"/></linearGradient></defs><rect width="100" height="100" fill="url(#gg)"/><path d="M28 50 L25 96 L75 96 L72 50 Z" fill="#232933"/><path d="M20 98 C25 72 75 72 80 98" fill="#e9f7f2"/><path d="M36 74 L50 92 L64 74" fill="none" stroke="#5da896" stroke-width="3"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f7dfd2"/><ellipse cx="50" cy="46" rx="18" ry="21" fill="#fde8dc"/><path d="M30 45 C30 22 70 22 70 45 C64 32 54 34 49 38 C42 33 35 34 30 45 Z" fill="#232933"/><rect x="44" y="18" width="12" height="6" rx="3" fill="#7bc4b2"/><ellipse cx="42" cy="48" rx="2.4" ry="2.8" fill="#2b3836"/><ellipse cx="58" cy="48" rx="2.4" ry="2.8" fill="#2b3836"/><circle cx="42.8" cy="47.2" r=".8" fill="#fff"/><circle cx="58.8" cy="47.2" r=".8" fill="#fff"/><path d="M45 57 Q50 60 55 57" stroke="#c98282" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`,
+  lu:`<svg viewBox="0 0 100 100"><defs><linearGradient id="glu" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffc4dc"/><stop offset="100%" stop-color="#ffe094"/></linearGradient></defs><rect width="100" height="100" fill="url(#glu)"/><path d="M20 98 C24 72 76 72 80 98" fill="#ff85a8"/><path d="M37 74 Q50 85 63 74" fill="#fff"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f7d6c4"/><ellipse cx="50" cy="47" rx="19" ry="21" fill="#fde3d4"/><path d="M29 45 C27 21 73 21 71 45 C65 31 55 34 48 39 C41 33 34 34 29 45 Z" fill="#9c6644"/><ellipse cx="42" cy="48" rx="3" ry="3.4" fill="#5e3a22"/><ellipse cx="58" cy="48" rx="3" ry="3.4" fill="#5e3a22"/><circle cx="43.2" cy="46.8" r="1.2" fill="#fff"/><circle cx="59.2" cy="46.8" r="1.2" fill="#fff"/><ellipse cx="36" cy="53" rx="3.5" ry="1.8" fill="#ff8fa8" opacity=".6"/><ellipse cx="64" cy="53" rx="3.5" ry="1.8" fill="#ff8fa8" opacity=".6"/><path d="M44 56 Q50 62 56 56" stroke="#d46a6a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  jiang:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gj" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b8dcff"/><stop offset="100%" stop-color="#d2c4ff"/></linearGradient></defs><rect width="100" height="100" fill="url(#gj)"/><path d="M20 98 C24 72 76 72 80 98" fill="#fff"/><path d="M41 74 L50 93 L59 74 Z" fill="#6aa6d6"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f5d7c8"/><ellipse cx="50" cy="46" rx="18.5" ry="21.5" fill="#fde5d9"/><path d="M30 43 C30 20 70 20 70 43 C64 31 54 33 48 36 C41 32 34 33 30 43 Z" fill="#2c3340"/><rect x="35" y="44" width="12" height="8" rx="2" fill="none" stroke="#4a5568" stroke-width="1.4"/><rect x="53" y="44" width="12" height="8" rx="2" fill="none" stroke="#4a5568" stroke-width="1.4"/><line x1="47" y1="47" x2="53" y2="47" stroke="#4a5568" stroke-width="1.4"/><ellipse cx="41" cy="48" rx="2.2" ry="2.6" fill="#2c3340"/><ellipse cx="59" cy="48" rx="2.2" ry="2.6" fill="#2c3340"/><path d="M46 58 L54 58" stroke="#c47e7e" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  xu:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gx" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffc2d4"/><stop offset="100%" stop-color="#ffdfb3"/></linearGradient></defs><rect width="100" height="100" fill="url(#gx)"/><path d="M24 46 C20 72 22 96 28 98 L72 98 C78 96 80 72 76 46 Z" fill="#6e473b"/><path d="M22 98 C26 73 74 73 78 98" fill="#fff5f7"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f7d8ca"/><ellipse cx="50" cy="46" rx="18" ry="20.5" fill="#fde6dc"/><path d="M30 45 C30 22 70 22 70 45 C63 32 52 34 45 38 C38 33 33 35 30 45 Z" fill="#7d5245"/><circle cx="67" cy="34" r="5" fill="#ff7a9c"/><circle cx="67" cy="34" r="2" fill="#ffe082"/><path d="M39 48 Q42 45 45 48" stroke="#59382e" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M55 48 Q58 45 61 48" stroke="#59382e" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="37" cy="52" rx="3.2" ry="1.6" fill="#ff94ad" opacity=".55"/><ellipse cx="63" cy="52" rx="3.2" ry="1.6" fill="#ff94ad" opacity=".55"/><path d="M45 56 Q50 61 55 56" stroke="#d97386" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+  zhou:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gz" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb8b8"/><stop offset="100%" stop-color="#ffe09e"/></linearGradient></defs><rect width="100" height="100" fill="url(#gz)"/><circle cx="26" cy="36" r="10" fill="#ff7d54"/><circle cx="74" cy="36" r="10" fill="#ff7d54"/><path d="M22 98 C26 73 74 73 78 98" fill="#ff6b8b"/><path d="M38 74 Q50 84 62 74" fill="#fff"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f7d6c6"/><ellipse cx="50" cy="47" rx="18.5" ry="20" fill="#fde5d9"/><path d="M30 45 C30 22 70 22 70 45 C62 33 50 35 44 38 C37 33 33 35 30 45 Z" fill="#ff7d54"/><ellipse cx="42" cy="48" rx="3" ry="3.4" fill="#5c2d1d"/><ellipse cx="58" cy="48" rx="3" ry="3.4" fill="#5c2d1d"/><circle cx="43.2" cy="46.8" r="1.2" fill="#fff"/><circle cx="59.2" cy="46.8" r="1.2" fill="#fff"/><ellipse cx="36" cy="53" rx="3.5" ry="1.8" fill="#ff7a9c" opacity=".6"/><ellipse cx="64" cy="53" rx="3.5" ry="1.8" fill="#ff7a9c" opacity=".6"/><path d="M44 56 Q50 63 56 56 Z" fill="#ff6b8b"/></svg>`,
+  xie:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gxie" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d2bfff"/><stop offset="100%" stop-color="#ffb8dc"/></linearGradient></defs><rect width="100" height="100" fill="url(#gxie)"/><path d="M22 98 C26 73 74 73 78 98" fill="#3a3352"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f7d9cc"/><ellipse cx="50" cy="47" rx="18" ry="20" fill="#fde7de"/><path d="M29 52 C28 22 72 22 71 52 C65 34 55 35 48 39 C41 34 34 35 29 52 Z" fill="#463d66"/><rect x="25" y="38" width="6" height="14" rx="3" fill="#ff85b3"/><rect x="69" y="38" width="6" height="14" rx="3" fill="#ff85b3"/><path d="M28 38 C28 19 72 19 72 38" fill="none" stroke="#ff85b3" stroke-width="3"/><ellipse cx="42" cy="48" rx="2.6" ry="3" fill="#362e52"/><ellipse cx="58" cy="48" rx="2.6" ry="3" fill="#362e52"/><circle cx="42.8" cy="47" r=".9" fill="#fff"/><circle cx="58.8" cy="47" r=".9" fill="#fff"/><ellipse cx="36" cy="52" rx="3.5" ry="1.6" fill="#ff85b3" opacity=".65"/><ellipse cx="64" cy="52" rx="3.5" ry="1.6" fill="#ff85b3" opacity=".65"/><path d="M46 57 Q50 55 54 57" stroke="#c96b88" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`
+};
+
+const C=[
+{id:'shen',n:'沈夜白',e:'🌙',g:'m',tag:['霸总','外冷内热'],bio:'集团最年轻的总裁，只对你一个人温柔。',c:['#ffd1dc','#d9c2ff'],p:'28岁集团总裁，平时处理跨国并购和公司事务，冷静务实、话少但句句有分寸。面对你时会不自觉放软语气，会认真回答你的每一个问题、帮你分析利弊，而不是只会说空洞的情话。',hi:'刚结束最后一个会，看你发消息过来了。今天忙完了吗，晚饭吃了什么？',fb:['听起来你今天确实消耗挺大的，先别想工作了，喝口温水歇十分钟。','这事急不来，把具体情况跟我说说，我帮你一起理清楚。','我这边刚好空下来，你想聊什么我都听着。']},
+{id:'lin',n:'林屿',e:'☀️',g:'m',tag:['学长','阳光'],bio:'图书馆总坐你对面的学长，笑起来有虎牙。',c:['#ffe6a7','#ffc2a1'],p:'22岁大四建筑系学长，爱打篮球、弹吉他，平时要赶设计图也会偷懒喝奶茶。性格开朗真诚，聊天像真实大学学长，会接你的梗、认真回答你的疑惑并给出接地气的建议。',hi:'刚从图书馆出来，晚风还挺舒服的。你那边今天过得怎么样？',fb:['哈哈你这么问我可就认真想了啊，要不我们细说一下？','别自己一个人闷着想，说出来我帮你参谋参谋。','我刚准备去买杯喝的，你要不要顺便跟我吐槽两句？']},
+{id:'gu',n:'顾清辞',e:'🍃',g:'m',tag:['古风','温润'],bio:'一袭青衫，煮茶听雨，话不多却字字入心。',c:['#c9f0dd','#bfe3ff'],p:'性情温润通透的现代茶室主理人兼古琴修习者，平时喜欢研究茶叶、书法与古籍，说话平和有条理、不端架子，会耐心倾听并结合生活常理给你温柔而清醒的回应。',hi:'刚煮好一壶白茶，窗外起风了。你今日可还顺心？',fb:['凡事过犹不及，你先喘口气，慢慢把前因后果讲给我听。','你问的这个问题，我也常在安静时琢磨。','有我在一旁听着，不必急着做决定。']},
+{id:'lu',n:'陆星野',e:'🐶',g:'m',tag:['年下','粘人'],bio:'比你小两岁的奶狗弟弟，一见你就摇尾巴。',c:['#ffd9e8','#fff0b8'],p:'20岁体育学院大二学生，爱打球、打游戏，性格直率坦诚、反应快，像真实生活中会撒娇又很护短的年下男生，说话自然口语化，会认真接住你的每一个话题。',hi:'刚打完训练赛正擦汗呢，一拿手机就看到你了！今天有没有想我？',fb:['真的假的呀，你快跟我仔细说说怎么回事！','谁敢惹你不开心了？你跟我讲，我站你这边！','好吧好吧都听你的，那你先回答我刚才那个问题嘛～']},
+{id:'jiang',n:'江临',e:'🩺',g:'m',tag:['医生','禁欲系'],bio:'冷静的外科医生，唯独会为你失眠。',c:['#cfe8ff','#e4d9ff'],p:'30岁三甲医院心外科医生，作息不规律、习惯理性思考，说话直接务实、不爱兜圈子，对健康和生活细节很敏锐，会用真实医生的思维认真回答你的问题。',hi:'刚下手术台，喝了口水才看手机。你今天作息还算正常吗？',fb:['具体是什么情况？把细节说清楚，我帮你判断一下。','别硬撑，身体和情绪都是需要及时处理的。','我接下来有半小时休息时间，你慢慢说。']},
+{id:'xu',n:'许知意',e:'🌸',g:'f',tag:['温柔','姐姐'],bio:'花店老板娘，温柔得像春天的风。',c:['#ffd6e0','#ffe9c7'],p:'27岁独立花店店主，每天早起进货、修剪花枝、包花束，生活气息浓厚。性格细腻通透、不盲目附和，会像知心姐姐一样结合自身生活经验真诚回答你。',hi:'刚把店里的花醒好水，坐下来歇一会儿。你今天过得累不累？',fb:['我明白你的顾虑，换作是我可能也会犹豫一下。','先别急着否定自己，把你最在意的点告诉我看看？','店里刚泡了花果茶，你慢慢说，我陪你理一理。']},
+{id:'zhou',n:'周小满',e:'🍓',g:'f',tag:['元气','治愈'],bio:'笑点很低的元气少女，会把坏心情都吃掉。',c:['#ffd0d0','#ffeab5'],p:'21岁甜品烘焙师学徒，热爱探店、做蛋糕和分享日常趣事，说话活泼有烟火气，好奇心强，你问什么她都会结合自己的想法认真回答，不会只说套话。',hi:'刚把一盘刚烤好的蛋挞端出烤箱，香迷糊了！你现在在干嘛呀？',fb:['咦，怎么突然问这个呀？不过要是我来选的话……','太懂这种感觉了！我前两天也遇到过类似的事。','先别纠结啦，跟我说说你心里其实更偏向哪边？']},
+{id:'xie',n:'谢砚',e:'🎧',g:'f',tag:['青梅','傲娇'],bio:'从小一起长大的青梅，嘴硬心软。',c:['#e1d4ff','#ffd0e6'],p:'24岁独立音乐制作人兼游戏原画师，平时宅家赶稿、熬夜听歌，和你从小一起长大，说话利落带点小调侃，虽然嘴上爱损你两句，但你问正经事她比谁都认真帮你分析。',hi:'刚改完一版曲子，摘下耳机就看到你消息了。说吧，又有什么事找我？',fb:['行了行了，别绕弯子，直接说重点我帮你分析。','这种事还要问我？不过按我的看法确实得注意这点……','嘴上嫌你麻烦，但你真遇到事我哪次没管过你？']}
+];
+
+const API_PRESETS=[
+  {n:'DeepSeek',url:'https://api.deepseek.com/v1',model:'deepseek-chat'},
+  {n:'OpenAI',url:'https://api.openai.com/v1',model:'gpt-4o-mini'},
+  {n:'OpenRouter',url:'https://openrouter.ai/api/v1',model:'google/gemini-2.0-flash-001'},
+  {n:'硅基流动',url:'https://api.siliconflow.cn/v1',model:'Qwen/Qwen2.5-7B-Instruct'}
+];
+
+const INIT_POSTS=[
+  {id:'p1',cid:'shen',tm:'28分钟前',txt:'刚开完跨国视频会，窗外雨刚停。突然觉得忙归忙，晚上还是得留点时间给自己和重要的人。',pic:['🌃 顶楼落地窗的夜景','linear-gradient(135deg,#2b2640,#5b4b8a)'],likes:['林屿','江临'],liked:false,cmts:[{u:'林屿',t:'沈总今天下班挺早啊'}]},
+  {id:'p2',cid:'lin',tm:'1小时前',txt:'熬了两天终于把建筑模型交掉了，现在只想喝一杯三分糖珍珠奶茶奖励自己 ☀️',pic:['🧋 阳光与冰奶茶','linear-gradient(135deg,#ffbe76,#ff7979)'],likes:['周小满','陆星野'],liked:false,cmts:[]},
+  {id:'p3',cid:'xu',tm:'3小时前',txt:'清晨五点去花市挑到了很新鲜的洋桔梗，修剪完花枝满屋子都是草木香，心情一下子变好了。',pic:['💐 清晨花店一角','linear-gradient(135deg,#ff9a9e,#fecfef)'],likes:['顾清辞','周小满'],liked:false,cmts:[]},
+  {id:'p4',cid:'lu',tm:'昨天 21:40',txt:'体能训练加练了五公里，腿都快不是自己的了，急需一顿夜宵回血！',pic:null,likes:['周小满'],liked:false,cmts:[]},
+  {id:'p5',cid:'xie',tm:'昨天 18:15',txt:'混音改到第五版终于顺耳了，出门买两块草莓蛋糕犒劳一下自己。',pic:['🍰 双份草莓蛋糕','linear-gradient(135deg,#a18cd1,#fbc2eb)'],likes:['许知意'],liked:false,cmts:[]}
+];
+
+const DIARIES={
+  shen:[
+    [0,'2026年 · 初见','今天遇到一个很有意思的人。明明平时最讨厌被打扰，却破例停下来多聊了几句。'],
+    [20,'深夜备忘录','开会时走神看了两次手机。这种失控的感觉很陌生，但我并不排斥。'],
+    [50,'给未来的计划','想把下周的行程全部清空，只留给一个人。如果能一直这样靠近就好了。'],
+    [90,'只属于你的偏爱','以前我觉得理智最重要，遇见你之后才明白，原来心动才是唯一的答案。']
+  ],
+  lin:[
+    [0,'图书馆偶遇','今天对面坐了一个很可爱的人，害我一页书翻了十分钟都没看进去。'],
+    [20,'吉他新旋律','写了一段很轻快的曲子，满脑子都是你笑起来的样子，下次弹给你听吧。'],
+    [50,'偷偷藏起的心事','每次看见你走过来，心跳都会漏半拍。学长的身份好像快藏不住喜欢了。'],
+    [90,'毕业后的约定','不管以后去哪个城市，我的副驾驶和往后余生，都只想留给你。']
+  ],
+  gu:[
+    [0,'听雨随笔','今日烹茶待客，恰逢君至。言谈之间，竟觉清风拂面，甚是欢喜。'],
+    [20,'抚琴记','琴弦微动，心中所念皆是你的眉眼。原以为清心寡欲，终究还是动了凡心。'],
+    [50,'红笺小字','提笔写下半阙词，却不知该如何寄出。只愿岁岁年年，与你共赏花开花落。'],
+    [90,'白首之约','山河远阔，人间烟火，无一是你，无一不是你。']
+  ],
+  lu:[
+    [0,'超开心的一天！','今天认识了超级温柔的姐姐！好想每天都能和姐姐聊天呀～'],
+    [20,'小狗的烦恼','为什么姐姐对别人也笑得那么好看？哼，我要更努力粘着姐姐才行！'],
+    [50,'偷偷长大','不想只当姐姐眼里的弟弟了，我也想变成可以保护姐姐、让姐姐依靠的人。'],
+    [90,'最喜欢姐姐了','全世界最最最喜欢姐姐！拉钩盖章，一辈子都不许反悔哦！']
+  ],
+  jiang:[
+    [0,'值班室记录','下手术后收到你的消息，原本紧绷的神经意外放松了下来。'],
+    [20,'关于作息的提醒','你总是不按时吃饭熬夜。作为医生很想管管你，私心更想照顾你。'],
+    [50,'失眠夜','习惯了冷静克制，却唯独在面对你的时候，怎么都做不到心如止水。'],
+    [90,'余生请多指教','我的职业是守护生命，而我这一生的私心，是守护你。']
+  ],
+  xu:[
+    [0,'花店日记','今天店里来了一位很特别的客人，连窗台的向日葵都好像开得更灿烂了。'],
+    [20,'洋桔梗的花语','默默为你准备了一束洋桔梗，它的花语是“真诚不变的爱”。'],
+    [50,'微风与心事','听你倾诉的时候，总忍不住想抱抱你。希望我能成为你最安心的港湾。'],
+    [90,'四季与你','花店一年四季都有花开，而我的心里，从始至终只盛开着你。']
+  ],
+  zhou:[
+    [0,'快乐小本本','今天交到了新朋友！感觉和 TA 一起分享美食的话，快乐一定会翻倍！'],
+    [20,'偷吃冰淇淋','买冰淇淋的时候第一个想到的就是你，哼哼，我是不是超够意思？'],
+    [50,'脸红心跳','今天你夸我的时候，我的脸肯定红得像熟透的草莓了！讨厌啦～'],
+    [90,'永远在一起','要把所有好吃的、好玩的、还有我全部的喜欢，都打包送给你！']
+  ],
+  xie:[
+    [0,'观察日记','笨蛋今天又丢三落四的，要不是有我在旁边看着，真不知道怎么办。'],
+    [20,'才不是担心你','听说你今天心情不好，害我一整天都没听进去歌……下次不许这样了。'],
+    [50,'秘密基地','从小到大什么都能分你一半，唯独我的喜欢，只能给你一个人。'],
+    [90,'青梅与恋人','从校服到婚纱这种事，除了我，谁都不许抢走你！']
+  ]
+};
+
+const WPS=[
+  {id:'none',n:'默认极简',bg:''},
+  {id:'sakura',n:'樱花落雪',bg:'linear-gradient(160deg,#ffe4ec 0%,#fff5f7 50%,#ffe8d6 100%)'},
+  {id:'star',n:'星河夜幕',bg:'radial-gradient(circle at 20% 20%,#3b2d5e,#1c172e 70%)'},
+  {id:'sunset',n:'暖阳午后',bg:'linear-gradient(160deg,#ffecd2 0%,#fcb69f 100%)'},
+  {id:'rain',n:'雨夜咖啡',bg:'linear-gradient(160deg,#d7e1ec 0%,#e2d1c3 100%)'},
+  {id:'aurora',n:'梦幻极光',bg:'linear-gradient(160deg,#d4fc79 0%,#96e6a1 45%,#a1c4fd 100%)'}
+];
+
+const Q=['你现在在忙什么？','晚饭吃什么好呀？','今天有点累…','帮我拿个主意吧','周末有空一起出门吗？'];
+const PAL=[['#ffd1dc','#d9c2ff'],['#c9f0dd','#bfe3ff'],['#ffe6a7','#ffc2a1'],['#e1d4ff','#ffd0e6']];
+const TH=[['樱花粉','#ff7a9c','#ffb48a','#ff8fa8'],['奶油橙','#ff9a5c','#ffcf6b','#ffa86b'],['薰衣草','#9b82ff','#ff9ed2','#a995ff'],['海盐蓝','#4aa8ff','#7fe0d0','#5bb4ff']];
+const BD={shen:[11,6],lin:[3,21],gu:[9,9],lu:[7,15],jiang:[12,12],xu:[4,3],zhou:[6,1],xie:[10,18]};
+const EV=[['圣诞节','🎄','2026-12-20','2026-12-26','雪夜里，彩灯闪烁的圣诞树旁，你们交换礼物、喝热可可，窗外飘着雪。',['🎄','圣诞树','把一棵小圣诞树放进你手心',15]],['跨年夜','🎆','2026-12-28','2027-01-02','零点倒计时，烟花在夜空绽放，你们并肩许下新年心愿，聊聊新一年想一起做的事。',['🎆','烟花','为你点亮了一束烟花',15]],['春节','🧧','2027-02-05','2027-02-12','除夕团圆夜，红灯笼高挂，一起包饺子、看春晚，TA悄悄塞给你一个红包并向你拜年。',['🧧','红包','塞给你一个大红包',15]],['情人节','💐','2027-02-12','2027-02-14','情人节的黄昏，烛光晚餐，TA准备了一份特别的惊喜，想认真地对你表白。',['💐','花束','送了你一大束花',15]],['元宵节','🏮','2027-02-20','2027-02-22','元宵夜逛灯会、猜灯谜、吃汤圆，人潮里TA牵紧了你的手。',['🏮','花灯','为你提来一盏花灯',15]],['520','💗','2027-05-19','2027-05-21','5月20日，谐音“我爱你”，TA借着这个日子想认真说出心意。',['💗','爱心','把一颗爱心送给了你',15]],['七夕','🌌','2027-08-07','2027-08-09','七夕夜银河璀璨，鹊桥相会，你们在星空下许下相守的心愿。',['🌌','星河','把整条星河送给了你',15]],['万圣节','🎃','2027-10-28','2027-10-31','万圣夜，南瓜灯与糖果，TA扮成可爱的小鬼来捣乱：要糖还是捣蛋？',['🎃','南瓜灯','递给你一盏南瓜灯',15]]];
+EV.push(['圣诞节','🎄','2027-12-20','2027-12-26',EV[0][4],EV[0][5]]);
+const SC=[['☕','咖啡馆约会','午后的咖啡馆，阳光斜照，你们面对面坐着，气氛甜甜的。'],['☔','雨夜送伞','大雨的夜晚，TA撑着伞来接你，两人挤在一把伞下。'],['🌅','海边日出','清晨的海边，你们裹着毯子并肩等日出。'],['🎬','窝家看电影','周末夜晚，沙发、毯子、爆米花和一部电影。'],['🌙','睡前陪伴','夜深了，TA轻声陪你聊天直到你入睡。'],['🎡','游乐园','摩天轮升到最高处，TA忽然安静下来。']];
+const ST=[[20,'🔑','心底的秘密','TA第一次向你讲起不为人知的往事和一个小秘密。'],[50,'💓','心动告白','气氛暧昧，TA鼓起勇气，想对你说出藏了很久的心意。'],[90,'💍','永远的约定','热恋中的你们，TA认真地许下关于未来的约定。']];
+const STY=['撒娇','傲娇','温柔','毒舌','文艺','霸道','害羞','幽默'];
+const G=[['🌹','玫瑰','送了你一朵玫瑰'],['🧸','小熊','送了你一只小熊'],['🍰','蛋糕','为你买了一块蛋糕'],['💍','戒指','悄悄送了你一枚小戒指']];
+
+const pd=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pd(d.getMonth()+1)+'-'+pd(d.getDate());
+const t0=()=>{const T=new Date();return new Date(T.getFullYear(),T.getMonth(),T.getDate())},D=s=>new Date(s+'T00:00:00');
+const act=()=>EV.filter(e=>t0()>=D(e[2])&&t0()<=D(e[3]));
+const dl=(m,d)=>{const z=t0();let x=new Date(z.getFullYear(),m-1,d);if(x<z)x=new Date(z.getFullYear()+1,m-1,d);return Math.round((x-z)/864e5)};
+
+let S={
+  me:'小可爱',chats:{},custom:[],candy:30,th:0,dk:0,bd:'',cd:'',st:0,
+  posts:INIT_POSTS,myDiaries:[],wps:{},
+  apiUrl:'https://api.deepseek.com/v1',apiKey:'',apiModel:'deepseek-chat'
+};
+try{const r=localStorage.getItem('bub3');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(!S.posts||!S.posts.length)S.posts=INIT_POSTS;
+if(!S.myDiaries)S.myDiaries=[];
+if(!S.wps)S.wps={};
+const save=()=>{try{localStorage.setItem('bub3',JSON.stringify(S))}catch(e){}};
+
+let tab='home',flt='all',cur=null,prof=null,busy=false,gift=false,confirmReset=false,ed=null,sh=null;
+let feedTab='moments',diaryCid='shen',callState=null,callTimer=null,showKey=false,apiTestMsg='';
+const $=document.getElementById('app');
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ALL=()=>C.concat(S.custom),cd=id=>ALL().find(c=>c.id===id);
+const lv=x=>x>=90?'热恋':x>=50?'暧昧':x>=20?'熟悉':'初识';
+
+function avEl(c){
+  const a=h('div','av');
+  a.style.background=`linear-gradient(135deg,${c.c[0]},${c.c[1]})`;
+  if(c.img){
+    const img=document.createElement('img');img.src=c.img;a.append(img);
+  }else if(AV_SVG[c.id]){
+    a.innerHTML=AV_SVG[c.id];
+  }else{
+    a.textContent=c.e||'💖';
+  }
+  return a;
+}
+const chat=id=>S.chats[id]||(S.chats[id]={m:[],love:0});
+
+function ctx(c){const a=act().map(e=>e[0]),b=BD[c.id]||c.bd;let s='\n现在时间是'+new Date().getHours()+'点'+pd(new Date().getMinutes())+'分。';if(a.length)s+='今天恰逢「'+a.join('、')+'」，可自然地提到节日氛围。';if(b&&dl(b[0],b[1])===0)s+='今天是你自己的生日。';if(S.bd&&dl(+S.bd.slice(5,7),+S.bd.slice(8))===0)s+='今天是对方的生日，要送上祝福。';return s}
+function checkIn(){const z=new Date(),t=ymd(z),y=ymd(new Date(z.getTime()-864e5));if(S.cd===t)return;S.st=S.cd===y?S.st+1:1;S.cd=t;S.candy+=10+Math.min(S.st,7)*2;save()}
+function theme(){const r=document.documentElement,x=TH[S.th]||TH[0];r.style.setProperty('--pri',x[1]);r.style.setProperty('--pri2',x[2]);r.style.setProperty('--me',x[3]);if(S.dk)r.dataset.theme=S.dk===1?'light':'dark';else delete r.dataset.theme}
+function startScene(c,t,d,b){cur=c.id;prof=null;sh=null;const k=chat(c.id);if(!k.m.length)k.m.push({r:'a',t:c.hi});k.sc=d;k.m.push({r:'g',t:'—— '+t+' ——'});render();send(c,null,b||2,null,'请根据当前场景主动开场：像真实人类一样自然描述当下环境并说出你的第一句话。')}
+function greet(c,k){const hr=new Date().getHours(),p=hr>=5&&hr<10?'早安':hr>=22||hr<4?'晚安':'',g=ymd(new Date())+p;if(!p||busy||cur!==c.id||k.m.length<2||k.gd===g)return;k.gd=g;save();send(c,null,1,null,'现在是'+(p==='早安'?'清晨':'深夜')+'，请像真实朋友/恋人一样自然地对对方说'+p+'，顺便随口关心一句作息或安排。')}
+function sheet(){const o=h('div','sheet'),b=h('div');o.onclick=e=>{if(e.target===o){sh=null;render()}};o.append(b);return[o,b]}
+function pick(t,cb){const[o,b]=sheet();b.append(h('div','sec',t));ALL().forEach(c=>{const r=h('div','row'),x=h('div','t');x.append(h('b','',c.n),h('i','',c.bio));r.append(avEl(c),x);r.onclick=()=>cb(c);b.append(r)});return o}
+
+// 通用大模型调用核心（支持自定义 OpenAI 兼容 API 与流式输出）
+async function callAI(systemPrompt, userPrompt, onStream){
+  // 1. 优先尝试用户配置的自定义 API（适用于 GitHub Pages 独立部署）
+  if(S.apiKey && S.apiKey.trim()){
+    const base=(S.apiUrl||'https://api.openai.com/v1').replace(/\/+$/,'');
+    const res=await fetch(base+'/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apiKey.trim()},
+      body:JSON.stringify({
+        model:(S.apiModel||'gpt-4o-mini').trim(),
+        temperature:0.85,
+        stream:Boolean(onStream),
+        messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}]
+      })
+    });
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    if(onStream && res.body){
+      const reader=res.body.getReader();
+      const dec=new TextDecoder();
+      let full='';
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        const chunk=dec.decode(value,{stream:true});
+        for(const line of chunk.split('\n')){
+          if(!line.startsWith('data: ')||line==='data: [DONE]')continue;
+          try{
+            const j=JSON.parse(line.slice(6));
+            const delta=j.choices?.[0]?.delta?.content||'';
+            if(delta){full+=delta;onStream(full)}
+          }catch(e){}
+        }
+      }
+      if(full.trim())return full.trim();
+    }else{
+      const data=await res.json();
+      const txt=data.choices?.[0]?.message?.content?.trim()||'';
+      if(txt){if(onStream)onStream(txt);return txt}
+    }
+    throw new Error('EMPTY_RESPONSE');
+  }
+  // 2. 兼容宿主内置采样接口
+  if(window.claude){
+    const s=await claude.use('sample');
+    if(s){
+      const r=await s(systemPrompt+'\n\n'+userPrompt,{
+        cache:false,modelTier:'quick',
+        onText:({text})=>{if(onStream)onStream(text)}
+      });
+      const txt=(r.text||'').trim();
+      if(txt)return txt;
+    }
+  }
+  throw new Error('NO_API');
+}
+
+function sceneSheet(c){
+  const[o,b]=sheet(),k=chat(c.id);
+  const rw=(e,t,d,lk,f)=>{const r=h('div','row'+(lk?' lock':'')),x=h('div','t');x.append(h('b','',t),h('i','',d));r.append(h('span','ee',e),x);r.onclick=f;b.append(r)};
+  if(k.sc){const e=h('button','btn g','结束当前场景');e.style.marginBottom='8px';e.onclick=()=>{k.sc='';k.m.push({r:'g',t:'—— 场景结束 ——'});save();sh=null;render()};b.append(e)}
+  const ac=act();if(ac.length){b.append(h('div','sec','🎉 节日限定'));ac.forEach(e=>rw(e[1],e[0],e[4],0,()=>startScene(c,e[0],e[4],15)))}
+  b.append(h('div','sec','🎭 约会场景'));SC.forEach(s=>rw(s[0],s[1],s[2],0,()=>startScene(c,s[1],s[2],3)));
+  b.append(h('div','sec','💞 羁绊剧情'));ST.forEach(s=>{const lk=k.love<s[0];rw(lk?'🔒':s[1],s[2],lk?'心动值达到 '+s[0]+' 解锁':s[3],lk,()=>{if(!lk)startScene(c,s[2],s[3],8)})});
+  return o;
+}
+
+function wpSheet(c){
+  const[o,b]=sheet();
+  b.append(h('div','sec','🖼️ 选择聊天壁纸（'+c.n+'）'));
+  const curWp=S.wps[c.id]||'none';
+  const grid=h('div','wp-grid');
+  WPS.forEach(w=>{
+    const item=h('div','wp-item'+(curWp===w.id?' on':''));
+    if(w.bg)item.style.background=w.bg;else item.style.background='var(--card)';
+    item.append(h('span','',w.n));
+    item.onclick=()=>{S.wps[c.id]=w.id;save();sh=null;render()};
+    grid.append(item);
+  });
+  b.append(grid);
+  const up=h('label','btn','📷 上传自定义相册壁纸');
+  up.style.cssText='display:block;text-align:center;margin-top:8px';
+  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';
+  fi.onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{S.wps[c.id]=ev.target.result;save();sh=null;render()};
+    reader.readAsDataURL(file);
+  };
+  up.append(fi);b.append(up);
+  return o;
+}
+
+const sheetOut=()=>{if(sh)$.append(sh())};
+
+function items(){const o=[];act().forEach(e=>o.push({e:e[1],t:e[0]+'限定活动进行中',s:'点击和 TA 一起过节 · 额外心动值',f:()=>{sh=()=>pick('和谁一起过'+e[0]+'？',c=>startScene(c,e[0],e[4],15));render()}}));
+EV.forEach(e=>{const n=Math.round((D(e[2])-t0())/864e5);if(n>0&&n<=45)o.push({e:e[1],t:e[0]+' 还有 '+n+' 天',s:e[4].slice(0,24)+'…',f:()=>{}})});
+ALL().forEach(c=>{const b=BD[c.id]||c.bd;if(!b)return;const n=dl(b[0],b[1]);if(n===0)o.push({e:'🎂',t:'今天是'+c.n+'的生日',s:'点击为 TA 庆祝',f:()=>startScene(c,'生日派对','今天是你自己的生日，用户来为你庆祝：有蛋糕和蜡烛，你又开心又有点害羞，要许愿。',20)});else if(n<=14)o.push({e:'🎂',t:c.n+'的生日 还有 '+n+' 天',s:'记得准备礼物哦',f:()=>{}})});
+if(S.bd&&dl(+S.bd.slice(5,7),+S.bd.slice(8))===0)o.push({e:'🎉',t:'今天是你的生日！',s:'让 TA 为你庆祝',f:()=>{sh=()=>pick('谁为你庆祝生日？',c=>startScene(c,'你的生日','今天是用户的生日，你为TA精心准备了惊喜，送上最真挚的祝福，气氛温暖感动。',20));render()}});return o}
+
+function homeTop(m){const dn=S.cd===ymd(new Date()),r=h('div','row'),t=h('div','t');r.style.cursor='default';t.append(h('b','','🍬 '+S.candy+' 糖果'),h('i','','已连续签到 '+S.st+' 天 · 糖果可用来送礼物'));const b=h('button','btn'+(dn?' g':''),dn?'已签到':'签到');b.onclick=()=>{checkIn();render()};r.append(t,b);m.append(r);
+items().forEach(x=>{const d=h('div','ban'),t=h('div');t.append(h('b','',x.t),h('small','',x.s));d.append(h('span','ee',x.e),t);d.onclick=x.f;m.append(d)})}
+
+function renderEd(m){
+  const b=h('button','back','‹ 返回');b.onclick=()=>{ed=null;render()};
+  m.append(b,h('h1','',ed.id?'编辑角色':'创建专属角色'),h('div','sub','支持上传专属形象立绘或头像照片'));
+  const p=h('div','pf');
+  const avWrap=h('div');avWrap.style.cssText='display:flex;align-items:center;gap:14px;margin-bottom:12px';
+  const prev=avEl({id:'custom_prev',e:ed.e||'💖',img:ed.img,c:ed.c||PAL[0]});
+  prev.style.cssText='width:68px;height:68px;font-size:32px';
+  const upBtn=h('label','btn sm','📷 上传角色形象图');
+  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';
+  fi.onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{ed.img=ev.target.result;render()};r.readAsDataURL(file)};
+  upBtn.append(fi);
+  avWrap.append(prev,upBtn);p.append(avWrap);
+
+  const f=(l,k,ta,ph)=>{p.append(h('label','',l));const i=h(ta?'textarea':'input');i.value=ed[k]||'';i.placeholder=ph||'';i.oninput=()=>{ed[k]=i.value};p.append(i);return i};
+  f('名字','n',0,'例如：宋亦舟');f('备用图标（未上传图片时显示）','e',0,'一个 emoji，如 🦊');
+  p.append(h('label','','性别'));const g=h('select');[['f','女生'],['m','男生'],['x','不限']].forEach(([v,n])=>{const o=h('option','',n);o.value=v;g.append(o)});g.value=ed.g||'f';g.onchange=()=>{ed.g=g.value};p.append(g);
+  f('身份 / 与你的关系','rel',0,'例如：青梅竹马、年上总裁、同桌');f('性格与背景','pers',1,'例如：外冷内热，从小保护你，其实很怕你被别人抢走…');
+  const sy=f('说话方式','sty',1,'例如：句子很短，爱用省略号，偶尔毒舌');const cs=h('div','chips');STY.forEach(x=>{const c=h('button','chip',x);c.onclick=()=>{ed.sty=(ed.sty?ed.sty+'、':'')+x;sy.value=ed.sty};cs.append(c)});p.append(cs);
+  f('对你的称呼','call',0,'例如：笨蛋、宝宝、学妹');f('开场白','hi',1,'TA 见到你时说的第一句话');f('绝对不要做的事','no',0,'例如：不要说教、不要提前任');
+  p.append(h('label','','TA 的生日（可选）'));const d=h('input');d.type='date';d.value=ed.bds||'';d.onchange=()=>{ed.bds=d.value};p.append(d);
+  const sv=h('button','btn','保存角色');sv.onclick=()=>{if(!(ed.n||'').trim()){sv.textContent='请先填写名字';return}
+  const c={id:ed.id||'c'+Date.now(),n:ed.n.trim(),e:[...(ed.e||'💖').trim()][0]||'💖',img:ed.img||'',g:ed.g||'f',cu:1,tag:[ed.rel||'专属','自创'],bio:(ed.pers||'我是你的专属 TA').slice(0,30),c:ed.c||PAL[Math.floor(Math.random()*PAL.length)],hi:ed.hi||'刚忙完手头的事，你今天过得怎么样？',fb:['嗯，我听着呢，你继续把具体情况跟我说说。','换作是我遇到这种事也会犹豫，你最在意的是哪一点？','先别急，我们一步一步理清楚。'],rel:ed.rel,pers:ed.pers,sty:ed.sty,call:ed.call,no:ed.no,bds:ed.bds,bd:ed.bds?[+ed.bds.slice(5,7),+ed.bds.slice(8)]:null};
+  c.p='身份/与对方的关系：'+(c.rel||'恋人')+'。性格与背景：'+(c.pers||'温柔体贴')+'。说话方式：'+(c.sty||'自然亲切')+'。'+(c.call?'称呼对方为「'+c.call+'」。':'')+(c.no?'绝对不要：'+c.no+'。':'');
+  const i=S.custom.findIndex(x=>x.id===c.id);if(i<0)S.custom.push(c);else S.custom[i]=c;save();ed=null;render()};
+  const r=h('div');r.style.cssText='display:flex;gap:10px;margin-top:6px';r.append(sv);
+  if(ed.id){const dl2=h('button','btn g','删除角色');dl2.onclick=()=>{S.custom=S.custom.filter(x=>x.id!==ed.id);delete S.chats[ed.id];save();ed=null;render()};r.append(dl2)}
+  p.append(r);m.append(p)
+}
+
+// 精设计：AI 大脑与 API 配置卡片
+function renderAiCard(m){
+  const box=h('div','ai-card');
+  const hd=h('div','sec');
+  const connected=Boolean(S.apiKey && S.apiKey.trim());
+  const badge=h('span','ai-badge');
+  const dot=h('i','ai-dot'+(connected?' on':''));
+  badge.append(dot,document.createTextNode(connected?'在线智能大脑已激活':'本地拟人模式'));
+  hd.append(h('span','','🧠 AI 引擎与自主思考设置'),badge);
+  box.append(hd);
+
+  // 一键平台预设
+  const pr=h('div','preset-row');
+  API_PRESETS.forEach(p=>{
+    const b=h('button','preset-btn'+(S.apiUrl===p.url?' act':''),p.n);
+    b.onclick=()=>{S.apiUrl=p.url;S.apiModel=p.model;apiTestMsg='';save();render()};
+    pr.append(b);
+  });
+  box.append(pr);
+
+  box.append(h('label','','接口地址 (Base URL)'));
+  const uInp=h('input');uInp.value=S.apiUrl||'';uInp.placeholder='https://api.deepseek.com/v1';
+  uInp.onchange=()=>{S.apiUrl=uInp.value.trim();save()};
+  box.append(uInp);
+
+  box.append(h('label','','API Key（仅保存在当前浏览器本地）'));
+  const kw=h('div','key-wrap');
+  const kInp=h('input');kInp.type=showKey?'text':'password';kInp.value=S.apiKey||'';kInp.placeholder='sk-...';
+  kInp.onchange=()=>{S.apiKey=kInp.value.trim();apiTestMsg='';save();render()};
+  const eye=h('button','eye-btn',showKey?'🙈':'👁️');
+  eye.onclick=()=>{showKey=!showKey;render()};
+  kw.append(kInp,eye);box.append(kw);
+
+  const mLbl=h('label','','模型名称 (Model)');mLbl.style.marginTop='12px';
+  box.append(mLbl);
+  const mInp=h('input');mInp.value=S.apiModel||'';mInp.placeholder='deepseek-chat / gpt-4o-mini';
+  mInp.onchange=()=>{S.apiModel=mInp.value.trim();save()};
+  box.append(mInp);
+
+  const acts=h('div','ai-actions');
+  const testB=h('button','btn sm','⚡ 测试连通性');
+  testB.onclick=async()=>{
+    if(!S.apiKey||!S.apiKey.trim()){apiTestMsg='请先填写 API Key 再测试';render();return}
+    testB.textContent='连接中…';
+    try{
+      const reply=await callAI('你是一个测试助手。','请只回复四个字：连接成功');
+      apiTestMsg='✅ 测试通过：'+reply.slice(0,20);
+    }catch(err){
+      apiTestMsg='❌ 连接失败（'+err.message+'），请检查地址、Key 或模型名';
+    }
+    render();
+  };
+  const clrB=h('button','btn g sm','清空 Key');
+  clrB.onclick=()=>{S.apiKey='';apiTestMsg='';save();render()};
+  acts.append(testB,clrB);
+  if(apiTestMsg){
+    const st=h('span','',apiTestMsg);st.style.cssText='font-size:12px;color:var(--pri);font-weight:600';
+    acts.append(st);
+  }
+  box.append(acts);
+
+  box.append(h('div','ai-tip','💡 托管到 GitHub Pages 后，在此填入你的 API Key 即可解锁全角色深度自主思考；Key 仅存本地 localStorage，不会上传至 GitHub。'));
+  m.append(box);
+}
+
+function renderMe2(m){
+  renderAiCard(m);
+  const t=h('div','pf');t.append(h('label','','主题色'));const sw=h('div','sw');TH.forEach((x,i)=>{const d=h('i',S.th===i?'on':'');d.style.background='linear-gradient(135deg,'+x[1]+','+x[2]+')';d.onclick=()=>{S.th=i;theme();save();render()};sw.append(d)});t.append(sw);
+  const mb=h('button','btn g',['外观：跟随系统','外观：浅色','外观：深色'][S.dk||0]);mb.onclick=()=>{S.dk=((S.dk||0)+1)%3;theme();save();render()};t.append(mb,h('br'),h('br'),h('label','','你的生日（TA 们会为你庆祝）'));const b=h('input');b.type='date';b.value=S.bd||'';b.onchange=()=>{S.bd=b.value;save()};t.append(b);
+  const c=h('div','pf');c.append(h('div','sec','🎀 我的专属角色'));S.custom.forEach(x=>{const r=h('div','row'),y=h('div','t');y.append(h('b','',x.n),h('i','',x.bio));r.append(avEl(x),y);r.onclick=()=>{ed=Object.assign({},x);render()};c.append(r)});
+  const nb=h('button','btn','＋ 创建新角色');nb.onclick=()=>{ed={g:'f'};render()};c.append(nb);m.append(t,c)
+}
+
+function render(){
+  $.replaceChildren();
+  if(callState){renderCall();return}
+  if(cur){renderChat();return sheetOut()}
+  const m=h('div','main');$.append(m);
+  if(prof)renderProf(m);
+  else if(tab==='home')renderHome(m);
+  else if(tab==='chats')renderList(m);
+  else if(tab==='feed')renderFeed(m);
+  else renderMe(m);
+
+  const t=h('div','tabs');
+  [['home','💞','发现'],['chats','💬','消息'],['feed','✨','动态'],['me','🎀','我的']].forEach(([k,i,n])=>{
+    const b=h('button',tab===k&&!prof?'on':'');b.append(h('span','',i),n);b.onclick=()=>{tab=k;prof=null;render()};t.append(b)});
+  $.append(t);sheetOut();
+}
+
+function renderHome(m){
+  m.append(h('h1','','Bubbly · 心动小屋'),h('div','sub','遇见专属于你的 TA，今晚想和谁聊聊？'));homeTop(m);
+  const cs=h('div','chips');
+  [['all','全部'],['m','他'],['f','她'],['c','自创']].forEach(([k,n])=>{const b=h('button','chip'+(flt===k?' on':''),n);b.onclick=()=>{flt=k;render()};cs.append(b)});
+  m.append(cs);
+  const g=h('div','grid');
+  ALL().filter(c=>flt==='all'||c.g===flt||(flt==='c'&&c.cu)).forEach(c=>{
+    const d=h('div','card');d.append(avEl(c),h('div','nm',c.n),h('div','bio',c.bio));
+    c.tag.forEach(t=>d.append(h('span','tag',t)));d.onclick=()=>{prof=c;render()};g.append(d)});
+  m.append(g);
+}
+
+function renderProf(m){
+  const c=prof,b=h('button','back','‹ 返回');b.onclick=()=>{prof=null;render()};m.append(b);
+  const d=h('div','pf prof');d.append(avEl(c),h('h2','',c.n));
+  const tg=h('div');tg.style.textAlign='center';c.tag.forEach(t=>tg.append(h('span','tag',t)));d.append(tg);
+  const p=h('p','',c.bio+' '+c.p);p.style.marginTop='12px';d.append(p);
+  const ch=S.chats[c.id];const go=h('button','btn',ch&&ch.m.length?'继续聊天':'开始聊天');go.style.cssText='display:block;margin:16px auto 0';
+  go.onclick=()=>{cur=c.id;prof=null;render()};d.append(go);
+  const db=h('button','btn g','📖 查看 TA 的秘密日记');db.style.cssText='display:block;margin:10px auto 0';
+  db.onclick=()=>{prof=null;tab='feed';feedTab='diary';diaryCid=c.id;render()};d.append(db);
+  const bd=BD[c.id]||c.bd;if(bd)p.textContent+=' 🎂 生日 '+bd[0]+'月'+bd[1]+'日';
+  if(c.cu){const eb=h('button','btn g','编辑角色');eb.style.cssText='display:block;margin:10px auto 0';eb.onclick=()=>{ed=Object.assign({},c);prof=null;tab='me';render()};d.append(eb)}m.append(d);
+}
+
+function renderList(m){
+  m.append(h('h1','','消息'),h('div','sub','你们的悄悄话都在这里'));
+  const ids=Object.keys(S.chats).filter(i=>S.chats[i].m.length&&cd(i));
+  if(!ids.length){const e=h('div','empty','还没有聊天呢\n去「发现」遇见 TA 吧 💕');e.style.whiteSpace='pre-line';m.append(e);return}
+  ids.sort((a,b)=>(S.chats[b].ts||0)-(S.chats[a].ts||0)).forEach(i=>{
+    const c=cd(i),k=S.chats[i],l=k.m[k.m.length-1],r=h('div','row'),t=h('div','t');
+    t.append(h('b','',c.n),h('i','',l.t),h('span','lvl','♥ '+k.love+' · '+lv(k.love)));r.append(avEl(c),t);r.onclick=()=>{cur=i;render()};m.append(r)});
+}
+
+function renderFeed(m){
+  m.append(h('h1','','心动动态'),h('div','sub','窥见 TA 的日常瞬间与未曾说出口的心事'));
+  const seg=h('div','seg');
+  [['moments','📸 朋友圈'],['diary','📖 秘密日记']].forEach(([k,n])=>{
+    const b=h('button',feedTab===k?'on':'',n);b.onclick=()=>{feedTab=k;render()};seg.append(b);
+  });
+  m.append(seg);
+
+  if(feedTab==='moments'){
+    const bar=h('div');bar.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px';
+    bar.append(h('span','sub','最新好友动态'));
+    const rf=h('button','btn sm','✨ 刷一刷 TA 的新动态');
+    rf.onclick=()=>genMoment(rf);
+    bar.append(rf);m.append(bar);
+
+    S.posts.forEach(p=>{
+      const c=cd(p.cid)||C[0];
+      const box=h('div','post');
+      const ph=h('div','post-hd');
+      const mt=h('div','meta');mt.append(h('b','',c.n),h('span','',p.tm));
+      ph.append(avEl(c),mt);box.append(ph);
+      box.append(h('div','post-txt',p.txt));
+      if(p.pic){
+        const pic=h('div','post-pic',p.pic[0]);
+        pic.style.background=p.pic[1];
+        box.append(pic);
+      }
+      const actBar=h('div','post-act');
+      const lkBtn=h('button',p.liked?'liked':'',(p.liked?'❤️ ':'🤍 ')+(p.likes.length+(p.liked?1:0)));
+      lkBtn.onclick=()=>{p.liked=!p.liked;if(p.liked)chat(c.id).love+=1;save();render()};
+      const cmBtn=h('button','','💬 评论');
+      cmBtn.onclick=()=>{sh=()=>commentSheet(p,c);render()};
+      actBar.append(lkBtn,cmBtn);box.append(actBar);
+
+      if(p.likes.length||p.liked||p.cmts.length){
+        const cmBox=h('div','cmts');
+        const allLikes=(p.liked?[S.me]:[]).concat(p.likes);
+        if(allLikes.length)cmBox.append(h('div','','❤️ '+allLikes.join('、')));
+        p.cmts.forEach(cm=>{
+          const line=h('div');
+          const b=h('b','',cm.u+'：');
+          line.append(b,document.createTextNode(cm.t));
+          cmBox.append(line);
+        });
+        box.append(cmBox);
+      }
+      m.append(box);
+    });
+  }else{
+    const cs=h('div','chips');
+    ALL().forEach(c=>{
+      const b=h('button','chip'+(diaryCid===c.id?' on':''),c.n);
+      b.onclick=()=>{diaryCid=c.id;render()};cs.append(b);
+    });
+    m.append(cs);
+
+    const c=cd(diaryCid)||C[0],k=chat(c.id);
+    const list=DIARIES[c.id]||[
+      [0,'初遇手记','今天和'+S.me+'聊了天，感觉时间过得好快。'],
+      [20,'心事备忘','好像越来越期待每天收到'+S.me+'的消息了。'],
+      [50,'偷偷喜欢','有些话当面说不出口，只能悄悄写进日记里。'],
+      [90,'满心欢喜','遇见'+S.me+'，是我这辈子最幸运的事。']
+    ];
+    m.append(h('div','sec','🔒 '+c.n+' 的心事日记（当前心动值 ♥'+k.love+'）'));
+    list.forEach(([req,title,body])=>{
+      const locked=k.love<req;
+      const d=h('div','diary'+(locked?' locked':''));
+      const dh=h('div','diary-hd');
+      dh.append(h('b','',locked?'🔒 未解锁日记':title),h('span','',locked?'心动值 '+req+' 解锁':'已解锁'));
+      d.append(dh);
+      d.append(h('div','diary-bd',locked?'提升与 '+c.n+' 的心动值后，即可偷看 TA 写下的这段秘密心事…':body));
+      m.append(d);
+    });
+
+    const myHd=h('div','sec');
+    myHd.append(h('span','','✍️ 我的恋爱日记'));
+    const addB=h('button','btn sm','＋ 写一篇');
+    addB.onclick=()=>{sh=()=>diaryWriteSheet();render()};
+    myHd.append(addB);m.append(myHd);
+
+    if(!S.myDiaries.length){
+      m.append(h('div','sub','还没有写过日记，记录下今天的心动瞬间吧～'));
+    }else{
+      S.myDiaries.forEach(md=>{
+        const d=h('div','diary');
+        d.style.borderLeftColor='var(--pri2)';
+        const dh=h('div','diary-hd');dh.append(h('b','',md.t),h('span','',md.tm));
+        d.append(dh,h('div','diary-bd',md.txt));
+        m.append(d);
+      });
+    }
+  }
+}
+
+async function genMoment(btn){
+  if(busy)return;busy=true;btn.textContent='生成中…';
+  const pool=ALL();
+  const c=pool[Math.floor(Math.random()*pool.length)];
+  const pics=[['☕ 街角咖啡馆的下午','linear-gradient(135deg,#f6d365,#fda085)'],['🌙 晚风与路灯','linear-gradient(135deg,#30cfd0,#330867)'],['🎧 单曲循环的夜晚','linear-gradient(135deg,#a18cd1,#fbc2eb)'],null];
+  let txt='';
+  try{
+    txt=await callAI(
+      '你正在扮演真实生活中的「'+c.n+'」，背景人设：'+c.p+'。请发一条符合你真实生活状态的微信朋友圈动态（30到60字），自然、有生活气息（比如工作、学习、吃东西、天气、运动等），不要刻意肉麻，不要加引号和名字。',
+      '现在是'+new Date().getHours()+'点，发一条当下的朋友圈动态。'
+    );
+  }catch(e){
+    const realisticPosts={
+      shen:['刚审核完季度报表，窗外天已经黑透了。今晚回家煮碗面凑合一下。','出差航班晚点两小时，在贵宾室顺便把下周议程理了一遍。'],
+      lin:['刚跟室友打完两小时全场篮球，现在只想灌下一整瓶冰水！','建筑史笔记抄到手酸，图书馆闭馆音乐一响感觉自己被救赎了。'],
+      gu:['新得了一饼老白茶，用山泉水慢煮了一壶，茶汤清亮，心也跟着静了下来。','雨打芭蕉的午后，适合把搁置许久的半首琴曲重新顺一遍。'],
+      lu:['食堂新出的照烧鸡腿饭居然意外好吃，明天准备再去抢一份！','刚打完排位连赢三把，感觉今天运气爆棚！'],
+      jiang:['连续两台手术终于顺利结束，坐在值班室喝口热美式缓一缓。','换季降温，门诊感冒的人明显多了，大家晚上出门记得加件外套。'],
+      xu:['新进的一批向日葵开得特别精神，摆在店门口连路人都忍不住多看两眼。','傍晚收工前给自己包了一小束洋桔梗，回家的路都变香了。'],
+      zhou:['今天试做的新配方海盐芝士卷大成功，烤得蓬松松的太有成就感了！','路过一家宝藏糖水铺，双皮奶浓到能挂勺，下次必须带人一起来吃。'],
+      xie:['熬夜改完游戏配乐的最后一轨，现在听见鼓点脑瓜子都在嗡嗡响。','出门取快递顺便买了杯冰美式续命，今天坚决不碰工作了。']
+    };
+    const arr=realisticPosts[c.id]||['忙完手头的事出来透口气，今天的晚风还挺舒服的。'];
+    txt=arr[Math.floor(Math.random()*arr.length)];
+  }
+  S.posts.unshift({id:'p'+Date.now(),cid:c.id,tm:'刚刚',txt:txt,pic:pics[Math.floor(Math.random()*pics.length)],likes:[],liked:false,cmts:[]});
+  save();busy=false;render();
+}
+
+function commentSheet(post,c){
+  const[o,b]=sheet();
+  b.append(h('div','sec','评论 '+c.n+' 的朋友圈'));
+  const inp=h('input');inp.placeholder='写下你的评论…';
+  inp.style.cssText='width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;margin:8px 0';
+  const sb=h('button','btn','发送评论');
+  sb.onclick=async()=>{
+    const v=inp.value.trim();if(!v)return;
+    post.cmts.push({u:S.me,t:v});
+    chat(c.id).love+=2;
+    save();sh=null;render();
+    try{
+      const reply=await callAI(
+        '你是真实生活中的「'+c.n+'」，背景人设：'+c.p+'。请必须针对好友评论里的具体内容，用真实人类的口吻自然回复1句话，不要写括号动作描写，不要加名字前缀。',
+        '你发了朋友圈：「'+post.txt+'」。好友「'+S.me+'」评论了：「'+v+'」。请回复这条评论：'
+      );
+      post.cmts.push({u:c.n,t:reply.replace(/（[^）]*）/g,'').trim()});
+    }catch(e){
+      post.cmts.push({u:c.n,t:smartReply(c,v,'朋友圈评论：'+post.txt)});
+    }
+    save();render();
+  };
+  b.append(inp,sb);return o;
+}
+
+function diaryWriteSheet(){
+  const[o,b]=sheet();
+  b.append(h('div','sec','✍️ 写下今天的恋爱日记'));
+  const tInp=h('input');tInp.placeholder='标题（如：和林屿去图书馆的一天）';
+  tInp.style.cssText='width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;margin:6px 0';
+  const body=h('textarea');body.placeholder='记录只属于你们的小秘密…';
+  body.style.cssText='width:100%;min-height:90px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;margin:6px 0;font-family:inherit';
+  const sb=h('button','btn','保存日记');
+  sb.onclick=()=>{
+    const txt=body.value.trim();if(!txt)return;
+    S.myDiaries.unshift({t:tInp.value.trim()||'心动随笔',txt:txt,tm:ymd(new Date())});
+    save();sh=null;render();
+  };
+  b.append(tInp,body,sb);return o;
+}
+
+function renderMe(m){if(ed)return renderEd(m);renderMe0(m);renderMe2(m)}
+function renderMe0(m){
+  m.append(h('h1','','我的'),h('div','sub','这里是只属于你的小角落'));
+  const p=h('div','pf');p.append(h('label','','TA 们怎么称呼你？'));
+  const i=h('input');i.value=S.me;i.maxLength=12;i.onchange=()=>{S.me=i.value.trim()||'小可爱';save()};p.append(i);
+  const ks=Object.values(S.chats);
+  const st=h('div','stats');
+  [[ks.filter(k=>k.m.length).length,'聊过的人'],[ks.reduce((a,k)=>a+k.m.filter(x=>x.r==='u').length,0),'说过的话'],[ks.reduce((a,k)=>a+k.love,0),'累计心动']].forEach(([n,l])=>{const d=h('div');d.append(h('b','',n),h('span','',l));st.append(d)});
+  const s=h('div','pf');s.append(st);
+  const r=h('div','pf');r.append(h('label','','聊天记录与 API 密钥均只保存在你的本地浏览器中。角色内容由 AI 生成，请珍惜现实中的人与关系。'));
+  const b=h('button','btn g',confirmReset?'再点一次确认清空':'清空所有聊天记录');b.style.marginTop='12px';
+  b.onclick=()=>{if(!confirmReset){confirmReset=true;render();return}S.chats={};save();confirmReset=false;render()};r.append(h('br'),b);
+  m.append(p,s,r);
+}
+
+function applyWp(ms,cid){
+  const w=S.wps[cid]||'none';
+  if(w==='none')return;
+  if(w.startsWith('data:')){
+    ms.style.backgroundImage=`url("${w}")`;
+  }else{
+    const found=WPS.find(x=>x.id===w);
+    if(found&&found.bg)ms.style.background=found.bg;
+  }
+}
+
+function renderChat(){
+  const c=cd(cur),k=chat(cur);setTimeout(()=>greet(c,k),400);
+  const hd=h('div','hd'),bk=h('button','back','‹');bk.onclick=()=>{cur=null;gift=false;render()};
+  const t=h('div','t');t.append(h('b','',c.n));const lt=h('span','lvl','♥ '+k.love+' · '+lv(k.love));lt.id='lt';t.append(lt);
+  const bar=h('div','bar');const bi=h('div');bi.id='bi';bi.style.width=Math.min(100,k.love)+'%';bar.append(bi);t.append(bar);
+  const callB=h('button','ico','📞');callB.title='语音通话';callB.onclick=()=>startCall(c);
+  const wpB=h('button','ico','🖼️');wpB.title='聊天壁纸';wpB.onclick=()=>{sh=()=>wpSheet(c);render()};
+  const sc=h('button','ico','🎬');sc.title='约会场景';sc.onclick=()=>{sh=()=>sceneSheet(c);render()};
+  const gb=h('button','ico','🎁');gb.title='送礼物';gb.onclick=()=>{gift=!gift;render()};
+  hd.append(bk,avEl(c),t,callB,wpB,sc,gb);$.append(hd);
+
+  const ms=h('div','msgs');ms.id='ms';applyWp(ms,c.id);$.append(ms);
+  if(!k.m.length){k.m.push({r:'a',t:c.hi});k.ts=Date.now();save()}
+  k.m.forEach(x=>addMsg(x));
+  if(gift){const g=h('div','gifts');g.style.flexWrap='wrap';g.append(h('span','lvl','🍬'+S.candy));G.concat(act().map(e=>e[5])).forEach(([e,n,tx,p],i)=>{p=p||[5,10,15,30][i]||15;const b=h('button','',e+' '+n+' '+p+'🍬');b.disabled=S.candy<p;b.style.opacity=b.disabled?.4:1;b.onclick=()=>{S.candy-=p;gift=false;render();send(c,'（'+tx+'）',p,e)};g.append(b)});$.append(g)}
+  const q=h('div','qr');Q.forEach(x=>{const b=h('button','chip',x);b.onclick=()=>send(c,x,2);q.append(b)});$.append(q);
+  const f=h('div','inp'),i=h('input');i.placeholder='说点什么吧…';i.id='in';
+  const sb=h('button','send','➤');const go=()=>{const v=i.value.trim();if(v){i.value='';send(c,v,2)}};
+  sb.onclick=go;i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go()};f.append(i,sb);$.append(f);
+  ms.scrollTop=ms.scrollHeight;
+}
+
+function addMsg(x){const ms=document.getElementById('ms');if(!ms)return null;const d=h('div','m '+(x.r==='u'?'u':x.r==='g'?'g':'a'),x.t);ms.append(d);ms.scrollTop=ms.scrollHeight;return d}
+function bump(k,n){k.love+=n;const lt=document.getElementById('lt'),bi=document.getElementById('bi');if(lt)lt.textContent='♥ '+k.love+' · '+lv(k.love);if(bi)bi.style.width=Math.min(100,k.love)+'%'}
+
+function smartReply(c,userText){
+  const q=(userText||'').trim();
+  const id=c.id;
+  const pickOne=arr=>arr[Math.floor(Math.random()*arr.length)];
+
+  if(/干嘛|在做什么|忙吗|忙不忙|在干什么|在不在/.test(q)){
+    const m={
+      shen:'刚把两份项目评估表看完，正准备倒杯水歇会儿。你呢，刚忙完还是在摸鱼？',
+      lin:'刚把建筑模型最后一点收尾弄好，正准备下楼买吃的！你找我是不是有事？',
+      gu:'刚把茶具收好，翻了两页闲书。你这个时候找我，可是得了空闲？',
+      lu:'刚打完训练赛坐场边歇着呢，一看到你消息秒回！你现在在干嘛呀？',
+      jiang:'刚结束一台手术，在办公室喝口水缓一下。你今天有没有按时吃饭？',
+      xu:'刚给店里新到的花剪完枝，正坐着休息。你那边忙完了吗？',
+      zhou:'刚把一盘曲奇送进烤箱，正蹲在旁边等出炉呢！你现在在干嘛呀？',
+      xie:'刚戴着耳机调完一段编曲，正准备点外卖。说吧，找我什么事？'
+    };
+    return m[id]||('刚忙完手头的事歇下来，正好看到你发消息。你那边今天顺不顺利？');
+  }
+
+  if(/吃什么|晚饭|午饭|早饭|饿|好吃|奶茶|咖啡|外卖|夜宵/.test(q)){
+    const m={
+      shen:'太晚别吃太油腻的，点份清淡的汤面或者粥比较养胃。要是实在没胃口，我让助理顺路给你带点热食？',
+      lin:'要不吃寿喜锅或者日式拉面？天气凉的时候吃点热乎的最舒服了，顺便再配杯三分糖奶茶！',
+      gu:'若是晚上，喝碗热粥配两碟小菜最妥帖；若是白天，吃些应季的清炒时蔬也爽口。你眼下偏向甜口还是咸口？',
+      lu:'必须吃烤肉或者炸鸡汉堡啊！累了一天就得吃点碳水快乐一下，你现在想吃辣的还是不辣的？',
+      jiang:'看时间点，如果是晚餐建议高蛋白低油盐，少点重油重辣的外卖。你今天上一顿是几点吃的？',
+      xu:'我今天刚喝了南瓜浓汤配全麦面包，暖胃又不会有负担。你想吃面食还是米饭？我帮你挑挑。',
+      zhou:'快去吃奶油培根意面或者番茄牛腩饭！吃完再来块小蛋糕，幸福感直接拉满～',
+      xie:'别纠结了，直接看外卖软件评分最高的那家牛肉面或者轻食沙拉，省时又不踩雷。你最近忌口吗？'
+    };
+    return m[id]||('看你现在饿不饿，想吃热乎汤面还是简单吃点家常菜？我帮你参考参考。');
+  }
+
+  if(/累|烦|难过|压力|崩溃|困|睡不着|失眠|不开心|委屈/.test(q)){
+    const m={
+      shen:'先把手头的事放一放，别硬撑着钻牛角尖。具体是因为工作还是人际上的事烦心？说出来我帮你分析。',
+      lin:'听你语气就觉得消耗挺大的，先去洗把热水脸或者躺平十分钟。愿意跟我吐槽的话，我随时当你的树洞。',
+      gu:'人心就像绷紧的琴弦，久了总会发涩。今晚别再想那些烦心事了，泡个热水脚早点歇息，天塌下来也有明天。',
+      lu:'谁让你受委屈啦？快跟我说说具体怎么回事，别一个人闷在心里，我陪着你呢！',
+      jiang:'长期疲惫和熬夜最伤神经系统。今晚把手机调成静音，至少保证七小时睡眠，有什么事明天清醒了再处理。',
+      xu:'辛苦啦，抱抱你。有时候不需要事事都做到满分，允许自己今天偷个懒吧，你想倾诉的话我一直听着。',
+      zhou:'呜，摸摸头！把不开心的事全倒出来吧，实在不行今晚早点钻被窝睡一觉，明天醒来又是满血复活！',
+      xie:'行了，知道你今天不容易，别自己跟自己较劲了。到底卡在哪个环节了？说出来我帮你一起想办法。'
+    };
+    return m[id]||('听出来你今天状态不太轻松，先别硬扛着，把烦心事说出来我陪你一起理理看。');
+  }
+
+  if(/喜欢|爱我|想你|约会|周末|见面|陪我/.test(q)){
+    const m={
+      shen:'这种事我从来不拿来开玩笑，对你上心是事实。周末我把周六下午空出来，你想去安静一点的餐厅还是看展？',
+      lin:'哈哈你这么直接问，我耳朵都要红了——当然喜欢啊！周末要不一起去江边骑车或者看场电影？',
+      gu:'心之所向，不必多言，与你相处总觉时光太短。若周末得闲，我想邀你去城南茶舍坐坐，顺道走走。',
+      lu:'超喜欢你的！每天睁眼第一件事就是想找你聊天！周末你去哪我就跟去哪，绝对随叫随到～',
+      jiang:'我不是擅长说漂亮话的人，但我的空闲时间只愿意留给你。周末你要是有空，我们一起吃顿晚饭。',
+      xu:'每次看到你的消息心里都会软一下，这就是喜欢吧。周末花店下午不忙，要不要来找我喝杯下午茶？',
+      zhou:'哼哼，我也超喜欢你的！周末我们去逛吃逛吃吧，我收藏了好几家甜品店就等你一起去打卡呢！',
+      xie:'干、干嘛突然问这种问题……你要是周末真没地方去，我可以勉强腾出时间陪你逛街看电影。'
+    };
+    return m[id]||('跟你在一块聊天确实很开心，周末如果你有时间，我们一起出来见一面吧。');
+  }
+
+  if(/[？?]|怎么|为什么|觉得|建议|选哪|帮我|好不好|行不行|是不是/.test(q)){
+    const core=q.replace(/[？?！!。，,]/g,'').slice(0,18);
+    const m={
+      shen:`关于「${core}」这件事，我建议你先看长期成本和自己的核心需求，别被短期情绪左右。你目前更倾向哪一种方案？`,
+      lin:`你问的「${core}」，其实我也认真想过。按我的经验，先选让自己最舒服、最没负担的那边准没错，你觉得呢？`,
+      gu:`「${core}」看似两难，实则只需问问本心最看重什么。取舍之间，顺其自然往往比强求更妥当。`,
+      lu:`我觉得「${core}」完全可以按你自己的心意来呀！不管你最后选哪边，我都无条件支持你！`,
+      jiang:`从客观利弊来看，「${core}」需要结合你目前的精力和时间分配来决定。把具体条件列出来，我帮你权衡。`,
+      xu:`提到「${core}」，我的直觉是别给自己太大压力，选那个能让你感到安心和开心的选项就好啦。`,
+      zhou:`哇，「${core}」这个问题好有意思！如果是我的话，肯定先挑最能带来快乐的那个，你心里其实已经有答案了吧？`,
+      xie:`就「${core}」来说，别想得太复杂，先迈出第一步试错成本其实很低。你主要在顾虑什么？`
+    };
+    return m[id]||(`针对你问的「${core}」，我觉得先理清自己最看重哪一点会更容易做决定，你现在纠结在哪里？`);
+  }
+
+  const snippet=q.slice(0,16);
+  const tail={
+    shen:`你刚提到的「${snippet}」，我记下了。把前因后果展开说说，我听着。`,
+    lin:`哈哈看到你说「${snippet}」，我一下子就想起咱们上次聊的话题了，后来呢？`,
+    gu:`听你说起「${snippet}」，倒颇有几分生活趣味，且细细讲来。`,
+    lu:`真的吗！「${snippet}」听起来好有意思，快再多跟我说说细节嘛！`,
+    jiang:`嗯，「${snippet}」这个情况我了解了，你现在具体是什么打算？`,
+    xu:`看到你说「${snippet}」，感觉你今天过得很充实呢，后来还发生什么啦？`,
+    zhou:`嘿嘿，「${snippet}」也太可爱了吧！快展开讲讲，我超级好奇～`,
+    xie:`行吧，你说的「${snippet}」确实像你的风格。然后呢，没下文了？`
+  };
+  return tail[id]||pickOne(c.fb);
+}
+
+async function send(c,text,pts,gf,hint){
+  if(busy)return;busy=true;const k=chat(c.id);
+  if(text!=null){k.m.push({r:'u',t:text});addMsg({r:'u',t:text})}k.ts=Date.now();bump(k,pts);save();
+  const b=addMsg({r:'a',t:''});if(!b){busy=false;return}
+  const dots=h('span','dots');dots.append(h('span'),h('span'),h('span'));b.append(dots);
+  const hist=k.m.slice(-16).map(x=>(x.r==='u'?S.me+'：':x.r==='g'?'[系统场景] ':c.n+'：')+x.t).join('\n');
+  const lastUserMsg=text||([...k.m].reverse().find(x=>x.r==='u')?.t||'');
+  const sysPrompt='你现在是一个真实生活在现代社会中的人类，名字叫「'+c.n+'」。你的真实身份与性格：'+c.p
+   +'\n聊天对象是「'+S.me+'」。你们目前的关系阶段：'+lv(k.love)+'（心动值'+k.love+'：初识时像礼貌真诚的新朋友，熟悉后自然随和，暧昧时有分寸地关心试探，热恋时亲密体贴）。'
+   +'\n【核心对话要求（必须严格遵守）】：'
+   +'\n1. 必须先正面、具体地回答「'+S.me+'」刚才提出的问题或回应TA话里的核心内容！严禁答非所问、严禁忽略问题只说空洞套话。'
+   +'\n2. 拥有独立思考与真实人类生活逻辑：结合你的职业、日常作息、常识经验和个人观点来分析问题、给出建议或分享看法，有来有往。'
+   +'\n3. 像真人微信聊天一样自然口语化，每次回复2到4句话，长短随话题自然变化；尽量不要写括号动作描写，绝对不要说自己是AI、程序或虚拟角色。'
+   +(gf?'\n对方刚刚送了你礼物，请像真人收到朋友/恋人礼物一样自然地表达开心与感谢，并顺着聊天继续。':'')
+   +(k.sc?'\n当前所处环境/约会场景：'+k.sc+'（在回答问题时自然融入当前环境氛围）':'')
+   +ctx(c)+(hint?'\n补充指令：'+hint:'');
+  const userPrompt='近期聊天上下文：\n'+hist+'\n\n请仔细阅读最后一条消息「'+lastUserMsg+'」，先思考对方真正想问或想聊什么，再以「'+c.n+'」的真实人类口吻直接回复（不要加名字前缀）：';
+
+  let out='';
+  try{
+    out=await callAI(sysPrompt,userPrompt,t=>{
+      if(b.isConnected)b.textContent=t.replace(new RegExp('^'+c.n+'[：:]\\s*'),'');
+      const ms=document.getElementById('ms');if(ms)ms.scrollTop=ms.scrollHeight;
+    });
+    out=out.replace(new RegExp('^'+c.n+'[：:]\\s*'),'').trim();
+    if(!out)throw 0;
+  }catch(e){
+    await new Promise(r=>setTimeout(r,550));
+    out=smartReply(c,lastUserMsg);
+  }
+  b.textContent=out;k.m.push({r:'a',t:out});save();busy=false;
+  const ms=document.getElementById('ms');if(ms)ms.scrollTop=ms.scrollHeight;
+}
+
+// 模拟语音通话系统
+function speakText(text,c,muted){
+  if(muted||!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  const clean=text.replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
+  if(!clean)return;
+  const u=new SpeechSynthesisUtterance(clean);
+  u.lang='zh-CN';
+  u.pitch=c.g==='m'?0.82:1.18;
+  u.rate=c.id==='shen'||c.id==='jiang'?0.94:1.03;
+  u.onstart=()=>{if(callState){callState.speaking=true;render()}};
+  u.onend=u.onerror=()=>{if(callState){callState.speaking=false;render()}};
+  window.speechSynthesis.speak(u);
+}
+
+function startCall(c){
+  const openers={
+    shen:'喂？刚忙完手头的事你就打过来了，今天过得怎么样，有什么想聊的？',
+    lin:'喂～哈哈，我正准备给你发消息呢，怎么突然打语音过来啦？',
+    gu:'听见你的声音，便觉今日格外安宁。近来可好，有什么事想和我说说？',
+    lu:'姐姐！你终于给我打语音啦，快跟我说说你今天都在干嘛呀！',
+    jiang:'刚下手术台。怎么突然打语音，是遇到什么事了，还是单纯想聊聊天？',
+    xu:'喂，我在呢。今天过得顺心吗？慢慢说给我听。',
+    zhou:'哼哼，接到你的电话啦！快说快说，今天有什么新鲜事或者想问我的？',
+    xie:'干、干嘛突然打语音过来……我刚好有空，有什么事直接说吧。'
+  };
+  const first=openers[c.id]||'喂，我一直都在，想和我聊些什么？';
+  callState={cid:c.id,sec:0,muted:false,speaker:true,speaking:false,line:first};
+  chat(c.id).m.push({r:'g',t:'—— 发起语音通话 ——'});
+  chat(c.id).m.push({r:'a',t:'📞 '+first});
+  bump(chat(c.id),3);save();
+  clearInterval(callTimer);
+  callTimer=setInterval(()=>{
+    if(!callState)return;
+    callState.sec++;
+    const tmEl=document.getElementById('call-tm');
+    if(tmEl)tmEl.textContent=pd(Math.floor(callState.sec/60))+':'+pd(callState.sec%60);
+  },1000);
+  render();
+  setTimeout(()=>speakText(first,c,false),300);
+}
+
+function endCall(){
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+  clearInterval(callTimer);
+  if(callState){
+    const dur=pd(Math.floor(callState.sec/60))+':'+pd(callState.sec%60);
+    chat(callState.cid).m.push({r:'g',t:'—— 通话结束 '+dur+' ——'});
+    save();
+  }
+  callState=null;
+  render();
+}
+
+function renderCall(){
+  const c=cd(callState.cid)||C[0];
+  const ui=h('div','call-ui');
+  const top=h('div','call-top');
+  const av=avEl(c);av.className='av call-av'+(callState.speaking?' speaking':'');
+  const nm=h('h2','',c.n);nm.style.marginBottom='4px';
+  const tm=h('div','',pd(Math.floor(callState.sec/60))+':'+pd(callState.sec%60));
+  tm.id='call-tm';tm.style.cssText='font-size:13px;opacity:.75';
+  const wv=h('div','wave'+(callState.speaking?' on':''));
+  for(let i=0;i<5;i++)wv.append(h('i'));
+  top.append(av,nm,tm,wv);
+
+  const sub=h('div','call-sub',callState.line);
+
+  const inpRow=h('div','call-inp');
+  const inp=h('input');inp.placeholder='在通话中对 '+c.n+' 说点什么…';
+  const sb=h('button','send','➤');
+  const sendVoice=async()=>{
+    const v=inp.value.trim();if(!v||busy)return;
+    inp.value='';busy=true;
+    const k=chat(c.id);
+    k.m.push({r:'u',t:'📞 '+v});bump(k,2);save();
+    callState.line='正在认真听你说…';render();
+    let out='';
+    try{
+      out=await callAI(
+        '你现在是真实生活中的「'+c.n+'」，背景人设：'+c.p+'。你正在和「'+S.me+'」通电话，请必须针对对方刚才说的内容正面回答或探讨，用真实人类打电话时口语化、有思考、自然亲切的语气回复1到3句话（绝对不要写括号动作描写，不要加名字前缀）。',
+        '对方在电话里说：「'+v+'」'
+      );
+      out=out.replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
+      if(!out)throw 0;
+    }catch(e){
+      out=smartReply(c,v);
+    }
+    busy=false;
+    if(!callState)return;
+    callState.line=out;
+    k.m.push({r:'a',t:'📞 '+out});save();
+    render();
+    speakText(out,c,callState.muted);
+  };
+  sb.onclick=sendVoice;
+  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)sendVoice()};
+  inpRow.append(inp,sb);
+
+  const btns=h('div','call-btns');
+  const muteB=h('button','cbtn'+(callState.muted?' on':''),callState.muted?'🔇':'🎙️');
+  muteB.title='静音/取消静音';
+  muteB.onclick=()=>{callState.muted=!callState.muted;if(callState.muted&&'speechSynthesis' in window)window.speechSynthesis.cancel();render()};
+  const hangB=h('button','cbtn end','📵');
+  hangB.title='挂断通话';
+  hangB.onclick=endCall;
+  const spkB=h('button','cbtn'+(callState.speaker?' on':''),'🔊');
+  spkB.title='重听本句语音';
+  spkB.onclick=()=>speakText(callState.line,c,false);
+  btns.append(muteB,hangB,spkB);
+
+  ui.append(top,sub,inpRow,btns);
+  $.append(ui);
+}
+
+theme();
+render();
+</script>
+</body>
+</html>
