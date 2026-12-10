@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -58,8 +59,8 @@ h1{font-size:22px;background:linear-gradient(90deg,var(--pri),var(--pri2));-webk
 .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
 @keyframes b{50%{transform:translateY(-4px)}}
 .pf{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
-.pf label{font-size:13px;color:var(--sub);display:block}
-.pf input{width:100%;margin:6px 0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font-size:14px}
+.pf label{font-size:13px;color:var(--sub)}
+.pf input{width:100%;margin:6px 0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font-size:15px}
 .btn{border:0;border-radius:20px;padding:9px 18px;background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;font-size:13px;cursor:pointer;font-weight:600}
 .btn.g{background:var(--line);color:var(--sub)}
 .btn.sm{padding:5px 12px;font-size:12px}
@@ -75,8 +76,6 @@ h1{font-size:22px;background:linear-gradient(90deg,var(--pri),var(--pri2));-webk
 .pf textarea{min-height:64px}
 .sw{display:flex;gap:10px;margin:8px 0}.sw i{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent}.sw i.on{border-color:var(--ink)}
 .lock{opacity:.45}
-.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(76,175,80,.15);color:#2e7d32;font-weight:600}
-.badge.off{background:rgba(255,152,0,.15);color:#ef6c00}
 
 /* 朋友圈 & 日记 */
 .seg{display:flex;background:var(--card);border-radius:16px;padding:4px;margin-bottom:14px;box-shadow:var(--sh)}
@@ -129,8 +128,6 @@ h1{font-size:22px;background:linear-gradient(90deg,var(--pri),var(--pri2));-webk
 <body>
 <div id="app"></div>
 <script>
-const STORAGE_KEY='bubbly_heart_cabin_v3';
-
 const AV_SVG={
   shen:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2b2640"/><stop offset="100%" stop-color="#61528a"/></linearGradient></defs><rect width="100" height="100" fill="url(#gs)"/><circle cx="80" cy="22" r="10" fill="#fff4c2" opacity=".85"/><path d="M22 98 C24 72 76 72 78 98" fill="#1e1c2a"/><path d="M42 74 L50 92 L58 74 Z" fill="#fff"/><path d="M48 76 L52 76 L51 90 L49 90 Z" fill="#7c68ae"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f7d7c8"/><ellipse cx="50" cy="46" rx="19" ry="22" fill="#fde3d6"/><path d="M29 44 C28 22 72 22 71 44 C68 32 58 34 50 38 C41 33 33 34 29 44 Z" fill="#1c1a27"/><path d="M31 35 C34 18 68 18 70 38 C64 26 42 26 31 35 Z" fill="#292638"/><ellipse cx="42" cy="48" rx="2.5" ry="3" fill="#2d2642"/><ellipse cx="58" cy="48" rx="2.5" ry="3" fill="#2d2642"/><circle cx="42.8" cy="47" r=".9" fill="#fff"/><circle cx="58.8" cy="47" r=".9" fill="#fff"/><path d="M38 43 L45 44.5 M62 43 L55 44.5" stroke="#1c1a27" stroke-width="1.8" stroke-linecap="round"/><path d="M46 58 Q50 60 54 58" stroke="#c97b7b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`,
   lin:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffcf7d"/><stop offset="100%" stop-color="#ff9978"/></linearGradient></defs><rect width="100" height="100" fill="url(#gl)"/><path d="M20 98 C24 72 76 72 80 98" fill="#fff"/><path d="M34 75 Q50 86 66 75" fill="none" stroke="#ff9978" stroke-width="4"/><rect x="44" y="60" width="12" height="16" rx="5" fill="#f5cfb8"/><ellipse cx="50" cy="46" rx="19" ry="21" fill="#fce0ce"/><path d="M29 44 C28 20 73 20 71 44 C66 30 56 32 49 37 C42 31 34 32 29 44 Z" fill="#6b442a"/><path d="M44 21 Q50 13 55 21" stroke="#6b442a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="47" rx="2.7" ry="3.2" fill="#4a2e1b"/><ellipse cx="58" cy="47" rx="2.7" ry="3.2" fill="#4a2e1b"/><circle cx="43" cy="46" r="1" fill="#fff"/><circle cx="59" cy="46" r="1" fill="#fff"/><ellipse cx="37" cy="52" rx="3" ry="1.6" fill="#ff9b9b" opacity=".5"/><ellipse cx="63" cy="52" rx="3" ry="1.6" fill="#ff9b9b" opacity=".5"/><path d="M43 56 Q50 63 57 56" stroke="#c96a5b" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="54,57 56,57 55,59.5" fill="#fff"/></svg>`,
@@ -232,190 +229,4 @@ const ST=[[20,'🔑','心底的秘密','TA第一次向你讲起不为人知的�
 const STY=['撒娇','傲娇','温柔','毒舌','文艺','霸道','害羞','幽默'];
 const G=[['🌹','玫瑰','送了你一朵玫瑰'],['🧸','小熊','送了你一只小熊'],['🍰','蛋糕','为你买了一块蛋糕'],['💍','戒指','悄悄送了你一枚小戒指']];
 
-const pd=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pd(d.getMonth()+1)+'-'+pd(d.getDate());
-const t0=()=>{const T=new Date();return new Date(T.getFullYear(),T.getMonth(),T.getDate())},D=s=>new Date(s+'T00:00:00');
-const act=()=>EV.filter(e=>t0()>=D(e[2])&&t0()<=D(e[3]));
-const dl=(m,d)=>{const z=t0();let x=new Date(z.getFullYear(),m-1,d);if(x<z)x=new Date(z.getFullYear()+1,m-1,d);return Math.round((x-z)/864e5)};
-
-let S={
-  me:'小可爱',chats:{},custom:[],candy:30,th:0,dk:0,bd:'',cd:'',st:0,
-  posts:INIT_POSTS,myDiaries:[],wps:{},
-  api:{url:'https://api.deepseek.com/chat/completions',key:'',model:'deepseek-chat'}
-};
-try{const r=localStorage.getItem(STORAGE_KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-if(!S.posts||!S.posts.length)S.posts=INIT_POSTS;
-if(!S.myDiaries)S.myDiaries=[];
-if(!S.wps)S.wps={};
-if(!S.api)S.api={url:'https://api.deepseek.com/chat/completions',key:'',model:'deepseek-chat'};
-const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S))}catch(e){}};
-
-let tab='home',flt='all',cur=null,prof=null,busy=false,gift=false,confirmReset=false,ed=null,sh=null;
-let feedTab='moments',diaryCid='shen',callState=null,callTimer=null;
-const $=document.getElementById('app');
-const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const ALL=()=>C.concat(S.custom),cd=id=>ALL().find(c=>c.id===id);
-const lv=x=>x>=90?'热恋':x>=50?'暧昧':x>=20?'熟悉':'初识';
-
-function avEl(c){
-  const a=h('div','av');
-  a.style.background=`linear-gradient(135deg,${c.c[0]},${c.c[1]})`;
-  if(c.img){
-    const img=document.createElement('img');img.src=c.img;a.append(img);
-  }else if(AV_SVG[c.id]){
-    a.innerHTML=AV_SVG[c.id];
-  }else{
-    a.textContent=c.e||'💖';
-  }
-  return a;
-}
-const chat=id=>S.chats[id]||(S.chats[id]={m:[],love:0});
-
-// 统一 LLM 调用适配（支持 GitHub Pages 上的 OpenAI 兼容接口 + 预览沙盒兜底）
-async function callAI(systemPrompt,messages,onChunk){
-  // 1. 优先使用用户在设置中配置的真实大模型 API（适用于 GitHub Pages 独立部署）
-  if(S.api&&S.api.key&&S.api.url){
-    const res=await fetch(S.api.url,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.api.key.trim()},
-      body:JSON.stringify({
-        model:(S.api.model||'deepseek-chat').trim(),
-        messages:[{role:'system',content:systemPrompt}].concat(messages),
-        temperature:0.85,
-        max_tokens:300
-      })
-    });
-    if(!res.ok)throw new Error('API Error '+res.status);
-    const data=await res.json();
-    const txt=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'';
-    if(txt&&onChunk)onChunk(txt);
-    return txt;
-  }
-  // 2. 兼容预览沙盒内置环境
-  if(window.claude){
-    const s=await claude.use('sample');
-    if(s){
-      const joined=systemPrompt+'\n\n'+messages.map(m=>(m.role==='user'?S.me+'：':'对方：')+m.content).join('\n');
-      const r=await s(joined,{cache:false,modelTier:'quick',onText:({text})=>{if(onChunk)onChunk(text)}});
-      return r.text||'';
-    }
-  }
-  throw new Error('NO_API');
-}
-
-function ctx(c){const a=act().map(e=>e[0]),b=BD[c.id]||c.bd;let s='\n现在时间是'+new Date().getHours()+'点'+pd(new Date().getMinutes())+'分。';if(a.length)s+='今天恰逢「'+a.join('、')+'」，可自然地提到节日氛围。';if(b&&dl(b[0],b[1])===0)s+='今天是你自己的生日。';if(S.bd&&dl(+S.bd.slice(5,7),+S.bd.slice(8))===0)s+='今天是对方的生日，要送上祝福。';return s}
-function checkIn(){const z=new Date(),t=ymd(z),y=ymd(new Date(z.getTime()-864e5));if(S.cd===t)return;S.st=S.cd===y?S.st+1:1;S.cd=t;S.candy+=10+Math.min(S.st,7)*2;save()}
-function theme(){const r=document.documentElement,x=TH[S.th]||TH[0];r.style.setProperty('--pri',x[1]);r.style.setProperty('--pri2',x[2]);r.style.setProperty('--me',x[3]);if(S.dk)r.dataset.theme=S.dk===1?'light':'dark';else delete r.dataset.theme}
-function startScene(c,t,d,b){cur=c.id;prof=null;sh=null;const k=chat(c.id);if(!k.m.length)k.m.push({r:'a',t:c.hi});k.sc=d;k.m.push({r:'g',t:'—— '+t+' ——'});render();send(c,null,b||2,null,'请根据当前场景主动开场：像真实人类一样自然描述当下环境并说出你的第一句话。')}
-function greet(c,k){const hr=new Date().getHours(),p=hr>=5&&hr<10?'早安':hr>=22||hr<4?'晚安':'',g=ymd(new Date())+p;if(!p||busy||cur!==c.id||k.m.length<2||k.gd===g)return;k.gd=g;save();send(c,null,1,null,'现在是'+(p==='早安'?'清晨':'深夜')+'，请像真实朋友/恋人一样自然地对对方说'+p+'，顺便随口关心一句作息或安排。')}
-function sheet(){const o=h('div','sheet'),b=h('div');o.onclick=e=>{if(e.target===o){sh=null;render()}};o.append(b);return[o,b]}
-function pick(t,cb){const[o,b]=sheet();b.append(h('div','sec',t));ALL().forEach(c=>{const r=h('div','row'),x=h('div','t');x.append(h('b','',c.n),h('i','',c.bio));r.append(avEl(c),x);r.onclick=()=>cb(c);b.append(r)});return o}
-
-function sceneSheet(c){
-  const[o,b]=sheet(),k=chat(c.id);
-  const rw=(e,t,d,lk,f)=>{const r=h('div','row'+(lk?' lock':'')),x=h('div','t');x.append(h('b','',t),h('i','',d));r.append(h('span','ee',e),x);r.onclick=f;b.append(r)};
-  if(k.sc){const e=h('button','btn g','结束当前场景');e.style.marginBottom='8px';e.onclick=()=>{k.sc='';k.m.push({r:'g',t:'—— 场景结束 ——'});save();sh=null;render()};b.append(e)}
-  const ac=act();if(ac.length){b.append(h('div','sec','🎉 节日限定'));ac.forEach(e=>rw(e[1],e[0],e[4],0,()=>startScene(c,e[0],e[4],15)))}
-  b.append(h('div','sec','🎭 约会场景'));SC.forEach(s=>rw(s[0],s[1],s[2],0,()=>startScene(c,s[1],s[2],3)));
-  b.append(h('div','sec','💞 羁绊剧情'));ST.forEach(s=>{const lk=k.love<s[0];rw(lk?'🔒':s[1],s[2],lk?'心动值达到 '+s[0]+' 解锁':s[3],lk,()=>{if(!lk)startScene(c,s[2],s[3],8)})});
-  return o;
-}
-
-function wpSheet(c){
-  const[o,b]=sheet();
-  b.append(h('div','sec','🖼️ 选择聊天壁纸（'+c.n+'）'));
-  const curWp=S.wps[c.id]||'none';
-  const grid=h('div','wp-grid');
-  WPS.forEach(w=>{
-    const item=h('div','wp-item'+(curWp===w.id?' on':''));
-    if(w.bg)item.style.background=w.bg;else item.style.background='var(--card)';
-    item.append(h('span','',w.n));
-    item.onclick=()=>{S.wps[c.id]=w.id;save();sh=null;render()};
-    grid.append(item);
-  });
-  b.append(grid);
-  const up=h('label','btn','📷 上传自定义相册壁纸');
-  up.style.cssText='display:block;text-align:center;margin-top:8px';
-  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';
-  fi.onchange=e=>{
-    const file=e.target.files[0];if(!file)return;
-    const reader=new FileReader();
-    reader.onload=ev=>{S.wps[c.id]=ev.target.result;save();sh=null;render()};
-    reader.readAsDataURL(file);
-  };
-  up.append(fi);b.append(up);
-  return o;
-}
-
-const sheetOut=()=>{if(sh)$.append(sh())};
-
-function items(){const o=[];act().forEach(e=>o.push({e:e[1],t:e[0]+'限定活动进行中',s:'点击和 TA 一起过节 · 额外心动值',f:()=>{sh=()=>pick('和谁一起过'+e[0]+'？',c=>startScene(c,e[0],e[4],15));render()}}));
-EV.forEach(e=>{const n=Math.round((D(e[2])-t0())/864e5);if(n>0&&n<=45)o.push({e:e[1],t:e[0]+' 还有 '+n+' 天',s:e[4].slice(0,24)+'…',f:()=>{}})});
-ALL().forEach(c=>{const b=BD[c.id]||c.bd;if(!b)return;const n=dl(b[0],b[1]);if(n===0)o.push({e:'🎂',t:'今天是'+c.n+'的生日',s:'点击为 TA 庆祝',f:()=>startScene(c,'生日派对','今天是你自己的生日，用户来为你庆祝：有蛋糕和蜡烛，你又开心又有点害羞，要许愿。',20)});else if(n<=14)o.push({e:'🎂',t:c.n+'的生日 还有 '+n+' 天',s:'记得准备礼物哦',f:()=>{}})});
-if(S.bd&&dl(+S.bd.slice(5,7),+S.bd.slice(8))===0)o.push({e:'🎉',t:'今天是你的生日！',s:'让 TA 为你庆祝',f:()=>{sh=()=>pick('谁为你庆祝生日？',c=>startScene(c,'你的生日','今天是用户的生日，你为TA精心准备了惊喜，送上最真挚的祝福，气氛温暖感动。',20));render()}});return o}
-
-function homeTop(m){const dn=S.cd===ymd(new Date()),r=h('div','row'),t=h('div','t');r.style.cursor='default';t.append(h('b','','🍬 '+S.candy+' 糖果'),h('i','','已连续签到 '+S.st+' 天 · 糖果可用来送礼物'));const b=h('button','btn'+(dn?' g':''),dn?'已签到':'签到');b.onclick=()=>{checkIn();render()};r.append(t,b);m.append(r);
-items().forEach(x=>{const d=h('div','ban'),t=h('div');t.append(h('b','',x.t),h('small','',x.s));d.append(h('span','ee',x.e),t);d.onclick=x.f;m.append(d)})}
-
-function renderEd(m){
-  const b=h('button','back','‹ 返回');b.onclick=()=>{ed=null;render()};
-  m.append(b,h('h1','',ed.id?'编辑角色':'创建专属角色'),h('div','sub','支持上传专属形象立绘或头像照片'));
-  const p=h('div','pf');
-  const avWrap=h('div');avWrap.style.cssText='display:flex;align-items:center;gap:14px;margin-bottom:12px';
-  const prev=avEl({id:'custom_prev',e:ed.e||'💖',img:ed.img,c:ed.c||PAL[0]});
-  prev.style.cssText='width:68px;height:68px;font-size:32px';
-  const upBtn=h('label','btn sm','📷 上传角色形象图');
-  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';
-  fi.onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{ed.img=ev.target.result;render()};r.readAsDataURL(file)};
-  upBtn.append(fi);
-  avWrap.append(prev,upBtn);p.append(avWrap);
-
-  const f=(l,k,ta,ph)=>{p.append(h('label','',l));const i=h(ta?'textarea':'input');i.value=ed[k]||'';i.placeholder=ph||'';i.oninput=()=>{ed[k]=i.value};p.append(i);return i};
-  f('名字','n',0,'例如：宋亦舟');f('备用图标（未上传图片时显示）','e',0,'一个 emoji，如 🦊');
-  p.append(h('label','','性别'));const g=h('select');[['f','女生'],['m','男生'],['x','不限']].forEach(([v,n])=>{const o=h('option','',n);o.value=v;g.append(o)});g.value=ed.g||'f';g.onchange=()=>{ed.g=g.value};p.append(g);
-  f('身份 / 与你的关系','rel',0,'例如：青梅竹马、年上总裁、同桌');f('性格与背景','pers',1,'例如：外冷内热，从小保护你，其实很怕你被别人抢走…');
-  const sy=f('说话方式','sty',1,'例如：句子很短，爱用省略号，偶尔毒舌');const cs=h('div','chips');STY.forEach(x=>{const c=h('button','chip',x);c.onclick=()=>{ed.sty=(ed.sty?ed.sty+'、':'')+x;sy.value=ed.sty};cs.append(c)});p.append(cs);
-  f('对你的称呼','call',0,'例如：笨蛋、宝宝、学妹');f('开场白','hi',1,'TA 见到你时说的第一句话');f('绝对不要做的事','no',0,'例如：不要说教、不要提前任');
-  p.append(h('label','','TA 的生日（可选）'));const d=h('input');d.type='date';d.value=ed.bds||'';d.onchange=()=>{ed.bds=d.value};p.append(d);
-  const sv=h('button','btn','保存角色');sv.onclick=()=>{if(!(ed.n||'').trim()){sv.textContent='请先填写名字';return}
-  const c={id:ed.id||'c'+Date.now(),n:ed.n.trim(),e:[...(ed.e||'💖').trim()][0]||'💖',img:ed.img||'',g:ed.g||'f',cu:1,tag:[ed.rel||'专属','自创'],bio:(ed.pers||'我是你的专属 TA').slice(0,30),c:ed.c||PAL[Math.floor(Math.random()*PAL.length)],hi:ed.hi||'刚忙完手头的事，你今天过得怎么样？',fb:['嗯，我听着呢，你继续把具体情况跟我说说。','换作是我遇到这种事也会犹豫，你最在意的是哪一点？','先别急，我们一步一步理清楚。'],rel:ed.rel,pers:ed.pers,sty:ed.sty,call:ed.call,no:ed.no,bds:ed.bds,bd:ed.bds?[+ed.bds.slice(5,7),+ed.bds.slice(8)]:null};
-  c.p='身份/与对方的关系：'+(c.rel||'恋人')+'。性格与背景：'+(c.pers||'温柔体贴')+'。说话方式：'+(c.sty||'自然亲切')+'。'+(c.call?'称呼对方为「'+c.call+'」。':'')+(c.no?'绝对不要：'+c.no+'。':'');
-  const i=S.custom.findIndex(x=>x.id===c.id);if(i<0)S.custom.push(c);else S.custom[i]=c;save();ed=null;render()};
-  const r=h('div');r.style.cssText='display:flex;gap:10px;margin-top:6px';r.append(sv);
-  if(ed.id){const dl2=h('button','btn g','删除角色');dl2.onclick=()=>{S.custom=S.custom.filter(x=>x.id!==ed.id);delete S.chats[ed.id];save();ed=null;render()};r.append(dl2)}
-  p.append(r);m.append(p)
-}
-
-function renderMe2(m){
-  // AI 联网接口配置卡片（适用于 GitHub Pages 独立部署）
-  const apiCard=h('div','pf');
-  const hasKey=!!(S.api&&S.api.key&&S.api.key.trim());
-  const hd=h('div','sec');
-  hd.style.marginTop='0';
-  hd.append(h('span','','🧠 AI 自主思考接口（GitHub 部署必配）'),h('span','badge'+(hasKey?'':' off'),hasKey?'已连接大模型':'当前为离线拟人模式'));
-  apiCard.append(hd);
-  const tip=h('div','sub','填入 DeepSeek / OpenAI 等兼容 API Key，部署到 GitHub Pages 后角色即可真正联网独立思考、逐句针对性回复。密钥仅存在你本地浏览器。');
-  tip.style.marginBottom='8px';
-  apiCard.append(tip);
-
-  apiCard.append(h('label','','API 接口地址（Endpoint）'));
-  const uInp=h('input');uInp.value=S.api.url||'https://api.deepseek.com/chat/completions';
-  uInp.onchange=()=>{S.api.url=uInp.value.trim();save()};
-  apiCard.append(uInp);
-
-  apiCard.append(h('label','','API Key'));
-  const kInp=h('input');kInp.type='password';kInp.placeholder='sk-xxxxxxxxxxxxxxxx';kInp.value=S.api.key||'';
-  kInp.onchange=()=>{S.api.key=kInp.value.trim();save();render()};
-  apiCard.append(kInp);
-
-  apiCard.append(h('label','','模型名称（Model）'));
-  const mInp=h('input');mInp.value=S.api.model||'deepseek-chat';
-  mInp.onchange=()=>{S.api.model=mInp.value.trim();save()};
-  apiCard.append(mInp);
-
-  const svApi=h('button','btn sm','保存接口配置');
-  svApi.onclick=()=>{S.api={url:uInp.value.trim(),key:kInp.value.trim(),model:mInp.value.trim()};save();svApi.textContent='已保存 ✓';setTimeout(()=>render(),800)};
-  apiCard.append(svApi);
-
-  const t=h('div','pf');t.append(h('label','','主题色'));const sw=h('div','sw');TH.forEach((x,i)=>{const d=h('i',S.th===i?'on':'');d.style.background='linear-gradient(135deg,'+x[1]+','+x[2]+')';d.onclick=()=>{S.th=i;theme();save();render()};sw.append(d)});t.append(sw);
-  const mb=h('button','btn g',['外观：跟随系统','外观：浅色','外观：深色'][S.dk||0]);mb.onclick=()=>{S.dk=((S.dk||0)+1)%3;theme();save();render()};t.append(mb,h('br'),h('br'),h('label','','你的生日（TA 们会为你庆祝）'));const b=h('input');b.type='date';b.value=S.bd||'';b.onchange=()=>{S.bd=b.value;save()};t.append(b);
-  const c=h('div','pf');c.append(h('div','sec','🎀 我的专属角色'));S.custom.forEach(x=>{const r=h('div','row'),y=h('div','t');y.append(
+const pd=n=>String(n).padStart(2,'0'),ymd=d=>d
